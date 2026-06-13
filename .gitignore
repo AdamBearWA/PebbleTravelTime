@@ -1,0 +1,14 @@
+# Pebble build output
+/build/
+*.pbw
+
+# waf build lock / cache
+.lock-waf*
+.waf*
+
+.claude/settings.local.json
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+*.swp
