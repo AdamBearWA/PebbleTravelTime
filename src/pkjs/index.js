@@ -331,7 +331,9 @@ function buildConfigPage(selected, accent) {
   var html =
     '<!DOCTYPE html><html><head><meta charset="utf-8">' +
     '<meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<meta name="color-scheme" content="light dark">' +
     '<title>Travel Time</title><style>' +
+    ':root{color-scheme:light dark}' +
     'body{font-family:-apple-system,Roboto,Helvetica,sans-serif;margin:0;background:#f4f4f4;color:#222}' +
     'header{background:#000;color:#fff;padding:16px;font-size:20px;font-weight:600}' +
     'p.hint{padding:10px 16px;margin:0;color:#666;font-size:13px}' +
@@ -348,13 +350,30 @@ function buildConfigPage(selected, accent) {
     '.res li .nm{flex:1;font-size:17px}' +
     '.res li .tm{font-size:13px;color:#0a86c8;margin-left:10px}' +
     '#q{box-sizing:border-box;width:calc(100% - 32px);margin:8px 16px;padding:12px;font-size:16px;' +
-    'border:1px solid #ccc;border-radius:8px}' +
+    'background:#fff;color:#222;border:1px solid #ccc;border-radius:8px}' +
     '#save{position:fixed;bottom:0;left:0;right:0;border:0;background:#0a86c8;color:#fff;font-size:18px;padding:16px;width:100%}' +
     '#results{margin-bottom:72px}' +
     '.empty{padding:10px 16px;color:#aaa;font-size:14px}' +
     '.bands{display:flex;flex-wrap:wrap;gap:12px;padding:12px 16px;background:#fff;border-bottom:1px solid #e2e2e2}' +
     '.sw{width:38px;height:38px;border-radius:19px;border:3px solid #fff;box-shadow:0 0 0 1px #ccc;cursor:pointer}' +
     '.sw.on{border-color:#111;box-shadow:0 0 0 2px #111}' +
+    '@media (prefers-color-scheme:dark){' +
+    'body{background:#1c1c1e;color:#f2f2f2}' +
+    'p.hint{color:#9a9a9a}' +
+    '.sec{color:#8e8e93}' +
+    'li{background:#2c2c2e;border-bottom-color:#3a3a3c}' +
+    '.sel li .nm{color:#f2f2f2}' +
+    '.sel li .tz{color:#9a9a9a}' +
+    '.sel li .rm{background:#48484a;color:#ff453a}' +
+    '.sel li .dh{color:#9a9a9a}' +
+    '.dragging{background:#173a5c;box-shadow:0 6px 14px rgba(0,0,0,.5)}' +
+    '.res li .tm{color:#5ac8fa}' +
+    '#q{background:#2c2c2e;color:#f2f2f2;border-color:#48484a}' +
+    '.empty{color:#8e8e93}' +
+    '.bands{background:#2c2c2e;border-bottom-color:#3a3a3c}' +
+    '.sw{border-color:#2c2c2e;box-shadow:0 0 0 1px #555}' +
+    '.sw.on{border-color:#fff;box-shadow:0 0 0 2px #fff}' +
+    '}' +
     '</style></head><body>' +
     '<header>Travel Time</header>' +
     '<p class="hint">Search for any city or timezone and tap to add it. Tap a name to rename it. A city in your current timezone is hidden on the watch. Up to 3.</p>' +
