@@ -415,13 +415,28 @@ static void canvas_update(Layer *layer, GContext *ctx) {
     hr_sz = graphics_text_layout_get_content_size(
         hr, s_hr[tier], GRect(0, 0, w, 80), GTextOverflowModeFill, GTextAlignmentLeft);
   }
-  const int text_y = hr_zone_top + (hr_zone_h - hr_sz.h) / 2;
+  int text_y = hr_zone_top + (hr_zone_h - hr_sz.h) / 2;
   // The measured content box is taller than the digits' actual ink (most of
   // the slack sits above the ink, not below), so centring the heart on the
   // full box makes it look too high. Measured on-device: the ink's vertical
   // centre sits ~5/8 of the way down the box, not at the geometric 1/2.
   const int ink_center = text_y + (5 * hr_sz.h) / 8;
-  const int heart_cy = ink_center - (HEART_UNIT_CY * TIER_LOBE[tier]) / HEART_PX_SCALE;
+  int heart_cy = ink_center - (HEART_UNIT_CY * TIER_LOBE[tier]) / HEART_PX_SCALE;
+  // With few cities shown, the (bottom-anchored) list -- and so the divider
+  // above it -- floats up close to the clock, shrinking the HR zone below
+  // what even the smallest tier needs. Rather than let the heart's lower lobe
+  // poke through the divider line, slide the whole group up so its lowest
+  // point (heart or text ink) clears the line by a small gap; the clock zone
+  // above has enough descent slack to absorb this without crowding it.
+  const int hr_divider_gap = 3;
+  const int heart_bot = heart_cy + (17 * TIER_LOBE[tier]) / HEART_PX_SCALE;
+  const int text_bot  = text_y + (3 * hr_sz.h) / 4;
+  const int group_bot = (heart_bot > text_bot) ? heart_bot : text_bot;
+  const int overflow  = group_bot - (divider_y - hr_divider_gap);
+  if (overflow > 0) {
+    text_y   -= overflow;
+    heart_cy -= overflow;
+  }
 #else
   const int tier = 0;
   GSize hr_sz = graphics_text_layout_get_content_size(
