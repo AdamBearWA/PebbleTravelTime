@@ -64,9 +64,11 @@ static GFont s_font_name;    // city name, grey, UPPERCASE
   #define CLK_RID   RESOURCE_ID_FONT_ARCHIVO_BOLD_68
   #define TIME_RID  RESOURCE_ID_FONT_ARCHIVO_BOLD_28
   #define NAME_RID  RESOURCE_ID_FONT_ARCHIVO_SEMIBOLD_16
+  #define HR_RID_XS RESOURCE_ID_FONT_ARCHIVO_SEMIBOLD_20
   #define HR_RID    RESOURCE_ID_FONT_ARCHIVO_SEMIBOLD_28
   #define HR_RID_M  RESOURCE_ID_FONT_ARCHIVO_SEMIBOLD_36
   #define HR_RID_L  RESOURCE_ID_FONT_ARCHIVO_SEMIBOLD_44
+  #define HEART_R_XS  6
   #define HEART_R     9
   #define HEART_R_M   12
   #define HEART_R_L   15
@@ -83,9 +85,11 @@ static GFont s_font_name;    // city name, grey, UPPERCASE
   #define CLK_RID   RESOURCE_ID_FONT_ARCHIVO_BOLD_54
   #define TIME_RID  RESOURCE_ID_FONT_ARCHIVO_BOLD_24
   #define NAME_RID  RESOURCE_ID_FONT_ARCHIVO_SEMIBOLD_14
+  #define HR_RID_XS RESOURCE_ID_FONT_ARCHIVO_SEMIBOLD_20
   #define HR_RID    RESOURCE_ID_FONT_ARCHIVO_SEMIBOLD_28
   #define HR_RID_M  RESOURCE_ID_FONT_ARCHIVO_SEMIBOLD_36
   #define HR_RID_L  RESOURCE_ID_FONT_ARCHIVO_SEMIBOLD_44
+  #define HEART_R_XS  5
   #define HEART_R     8
   #define HEART_R_M   11
   #define HEART_R_L   14
@@ -102,9 +106,11 @@ static GFont s_font_name;    // city name, grey, UPPERCASE
   #define CLK_RID   RESOURCE_ID_FONT_ARCHIVO_BOLD_68
   #define TIME_RID  RESOURCE_ID_FONT_ARCHIVO_BOLD_28
   #define NAME_RID  RESOURCE_ID_FONT_ARCHIVO_SEMIBOLD_16
+  #define HR_RID_XS RESOURCE_ID_FONT_ARCHIVO_SEMIBOLD_20
   #define HR_RID    RESOURCE_ID_FONT_ARCHIVO_SEMIBOLD_28
   #define HR_RID_M  RESOURCE_ID_FONT_ARCHIVO_SEMIBOLD_36
   #define HR_RID_L  RESOURCE_ID_FONT_ARCHIVO_SEMIBOLD_44
+  #define HEART_R_XS  6
   #define HEART_R     9
   #define HEART_R_M   12
   #define HEART_R_L   15
@@ -158,8 +164,12 @@ static GFont s_font_name;    // city name, grey, UPPERCASE
 #endif
 
 #if HR_SCALE
-  #define NTIER 3
-  static const int TIER_LOBE[NTIER] = { HEART_R, HEART_R_M, HEART_R_L };
+  // Tier 0 (XS) is a below-the-normal-range fallback: only reached when even
+  // the smallest of the three "normal" tiers (1/S, 2/M, 3/L) doesn't fit the
+  // HR zone -- e.g. chalk with a full city list, where the zone shrinks to
+  // less room than tier 1 needs.
+  #define NTIER 4
+  static const int TIER_LOBE[NTIER] = { HEART_R_XS, HEART_R, HEART_R_M, HEART_R_L };
 #else
   #define NTIER 1
   static const int TIER_LOBE[NTIER] = { HEART_R };
@@ -427,7 +437,7 @@ static void canvas_update(Layer *layer, GContext *ctx) {
   const int max_group_w = w - 2 * LAY_SIDE;
   int free_rows = max_rows - vis_n;
   if (free_rows < 0) { free_rows = 0; }
-  int tier = (free_rows >= 2) ? 2 : free_rows;
+  int tier = (free_rows >= 2) ? 3 : free_rows + 1;   // 1=S, 2=M, 3=L; 0=XS is a shrink-only fallback
   GSize hr_sz = graphics_text_layout_get_content_size(
       hr, s_hr[tier], GRect(0, 0, w, 80), GTextOverflowModeFill, GTextAlignmentLeft);
   while (tier > 0 && (hr_sz.h > hr_zone_h ||
@@ -660,10 +670,13 @@ static void init(void) {
   s_font_clock = fonts_load_custom_font(resource_get_handle(CLK_RID));
   s_font_time  = fonts_load_custom_font(resource_get_handle(TIME_RID));
   s_font_name  = fonts_load_custom_font(resource_get_handle(NAME_RID));
-  s_hr[0]      = fonts_load_custom_font(resource_get_handle(HR_RID));
 #if HR_SCALE
-  s_hr[1]      = fonts_load_custom_font(resource_get_handle(HR_RID_M));
-  s_hr[2]      = fonts_load_custom_font(resource_get_handle(HR_RID_L));
+  s_hr[0]      = fonts_load_custom_font(resource_get_handle(HR_RID_XS));
+  s_hr[1]      = fonts_load_custom_font(resource_get_handle(HR_RID));
+  s_hr[2]      = fonts_load_custom_font(resource_get_handle(HR_RID_M));
+  s_hr[3]      = fonts_load_custom_font(resource_get_handle(HR_RID_L));
+#else
+  s_hr[0]      = fonts_load_custom_font(resource_get_handle(HR_RID));
 #endif
 #else
   s_font_clock = fonts_get_system_font(FONT_KEY_ROBOTO_BOLD_SUBSET_49);
