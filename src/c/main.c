@@ -63,15 +63,12 @@ static GFont s_font_name;    // city name, grey, UPPERCASE
   #define CLK_RID   RESOURCE_ID_FONT_ARCHIVO_BOLD_68
   #define TIME_RID  RESOURCE_ID_FONT_ARCHIVO_BOLD_28
   #define NAME_RID  RESOURCE_ID_FONT_ARCHIVO_SEMIBOLD_16
-  #define HR_RID    RESOURCE_ID_FONT_ARCHIVO_SEMIBOLD_20
-  #define HR_RID_M  RESOURCE_ID_FONT_ARCHIVO_SEMIBOLD_28
-  #define HR_RID_L  RESOURCE_ID_FONT_ARCHIVO_SEMIBOLD_36
-  #define HEART_R     6
-  #define HEART_TRI   12
-  #define HEART_R_M   9
-  #define HEART_TRI_M 17
-  #define HEART_R_L   12
-  #define HEART_TRI_L 22
+  #define HR_RID    RESOURCE_ID_FONT_ARCHIVO_SEMIBOLD_28
+  #define HR_RID_M  RESOURCE_ID_FONT_ARCHIVO_SEMIBOLD_36
+  #define HR_RID_L  RESOURCE_ID_FONT_ARCHIVO_SEMIBOLD_44
+  #define HEART_R     9
+  #define HEART_R_M   12
+  #define HEART_R_L   15
   #define LAY_CLK_TOP 8
   #define LAY_CLK_BOT 76
   #define LAY_HR_MIN  30
@@ -84,15 +81,12 @@ static GFont s_font_name;    // city name, grey, UPPERCASE
   #define CLK_RID   RESOURCE_ID_FONT_ARCHIVO_BOLD_54
   #define TIME_RID  RESOURCE_ID_FONT_ARCHIVO_BOLD_24
   #define NAME_RID  RESOURCE_ID_FONT_ARCHIVO_SEMIBOLD_14
-  #define HR_RID    RESOURCE_ID_FONT_ARCHIVO_SEMIBOLD_20
-  #define HR_RID_M  RESOURCE_ID_FONT_ARCHIVO_SEMIBOLD_28
-  #define HR_RID_L  RESOURCE_ID_FONT_ARCHIVO_SEMIBOLD_36
-  #define HEART_R     5
-  #define HEART_TRI   10
-  #define HEART_R_M   8
-  #define HEART_TRI_M 15
-  #define HEART_R_L   11
-  #define HEART_TRI_L 20
+  #define HR_RID    RESOURCE_ID_FONT_ARCHIVO_SEMIBOLD_28
+  #define HR_RID_M  RESOURCE_ID_FONT_ARCHIVO_SEMIBOLD_36
+  #define HR_RID_L  RESOURCE_ID_FONT_ARCHIVO_SEMIBOLD_44
+  #define HEART_R     8
+  #define HEART_R_M   11
+  #define HEART_R_L   14
   #define LAY_CLK_TOP 8
   #define LAY_CLK_BOT 64
   #define LAY_HR_MIN  18
@@ -105,15 +99,12 @@ static GFont s_font_name;    // city name, grey, UPPERCASE
   #define CLK_RID   RESOURCE_ID_FONT_ARCHIVO_BOLD_68
   #define TIME_RID  RESOURCE_ID_FONT_ARCHIVO_BOLD_28
   #define NAME_RID  RESOURCE_ID_FONT_ARCHIVO_SEMIBOLD_16
-  #define HR_RID    RESOURCE_ID_FONT_ARCHIVO_SEMIBOLD_20
-  #define HR_RID_M  RESOURCE_ID_FONT_ARCHIVO_SEMIBOLD_28
-  #define HR_RID_L  RESOURCE_ID_FONT_ARCHIVO_SEMIBOLD_36
-  #define HEART_R     6
-  #define HEART_TRI   12
-  #define HEART_R_M   9
-  #define HEART_TRI_M 17
-  #define HEART_R_L   12
-  #define HEART_TRI_L 22
+  #define HR_RID    RESOURCE_ID_FONT_ARCHIVO_SEMIBOLD_28
+  #define HR_RID_M  RESOURCE_ID_FONT_ARCHIVO_SEMIBOLD_36
+  #define HR_RID_L  RESOURCE_ID_FONT_ARCHIVO_SEMIBOLD_44
+  #define HEART_R     9
+  #define HEART_R_M   12
+  #define HEART_R_L   15
   #define LAY_CLK_TOP 40
   #define LAY_CLK_BOT 112
   #define LAY_HR_MIN  24
@@ -128,7 +119,6 @@ static GFont s_font_name;    // city name, grey, UPPERCASE
   #define NAME_RID RESOURCE_ID_FONT_ARCHIVO_SEMIBOLD_14
   #define HR_RID   RESOURCE_ID_FONT_ARCHIVO_SEMIBOLD_15
   #define HEART_R     5
-  #define HEART_TRI   9
   #define LAY_CLK_TOP 6
   #define LAY_HR_TOP  54
   #define LAY_HR_CAP  9
@@ -140,7 +130,6 @@ static GFont s_font_name;    // city name, grey, UPPERCASE
 #else   /* aplite / diorite -- 1-bit, 144x168, system fonts (no Archivo bundled) */
   #define HR_SCALE 0
   #define HEART_R     5
-  #define HEART_TRI   9
   #define LAY_CLK_TOP 6
   #define LAY_HR_TOP  54
   #define LAY_HR_CAP  11
@@ -154,17 +143,37 @@ static GFont s_font_name;    // city name, grey, UPPERCASE
 #if HR_SCALE
   #define NTIER 3
   static const int TIER_LOBE[NTIER] = { HEART_R, HEART_R_M, HEART_R_L };
-  static const int TIER_TRI[NTIER]  = { HEART_TRI, HEART_TRI_M, HEART_TRI_L };
 #else
   #define NTIER 1
   static const int TIER_LOBE[NTIER] = { HEART_R };
-  static const int TIER_TRI[NTIER]  = { HEART_TRI };
 #endif
 
-// Heart paths (lower triangle; lobes are circles) and heart-rate fonts -- one
-// per HR tier -- built/loaded in init().
+// A proper heart outline (parametric heart curve, sampled to 20 points),
+// normalized to a half-width of HEART_UNIT_R units. Scaled by
+// TIER_LOBE[t]/HEART_PX_SCALE per tier at init() time -- see s_heart_pts
+// below. Replaces an earlier two-circles-plus-triangle approximation that
+// left a visible gap/notch problem at larger sizes.
+#define HEART_UNIT_R 16
+static const GPoint HEART_UNIT_PTS[] = {
+  {  0,  -5}, {  0,  -7}, {  3, -10}, {  8, -12}, { 14,  -9},
+  { 16,  -4}, { 14,   2}, {  8,   7}, {  3,  12}, {  0,  16},
+  {  0,  17}, {  0,  16}, { -3,  12}, { -8,   7}, {-14,   2},
+  {-16,  -4}, {-14,  -9}, { -8, -12}, { -3, -10}, {  0,  -7},
+};
+#define HEART_NPTS (sizeof(HEART_UNIT_PTS) / sizeof(HEART_UNIT_PTS[0]))
+// Heart's own vertical centre, in the same unit space as HEART_UNIT_PTS
+// above (bbox top -12, bottom 17) -- used to align the heart's centre with
+// the bpm text's ink centre in canvas_update().
+#define HEART_UNIT_CY 3  // (-12 + 17) / 2, rounded
+// Pixel scale divisor: unit coord * TIER_LOBE[t] / HEART_PX_SCALE. Half of
+// HEART_UNIT_R (rather than HEART_UNIT_R itself) so the heart's outer reach
+// is 2*lobe, matching the pre-existing TIER_LOBE tuning (which was sized for
+// the old 4*lobe-wide circle design) instead of quietly halving in size.
+#define HEART_PX_SCALE (HEART_UNIT_R / 2)
+
+// Heart paths and heart-rate fonts -- one per HR tier -- built/loaded in init().
 static GPath    *s_heart[NTIER];
-static GPoint    s_heart_pts[NTIER][3];
+static GPoint    s_heart_pts[NTIER][HEART_NPTS];
 static GPathInfo s_heart_info[NTIER];
 static GFont     s_hr[NTIER];
 
@@ -246,14 +255,12 @@ static int day_diff(const struct tm *city, const struct tm *home) {
   return 0;
 }
 
-// Draw a heart (accent colour) centred horizontally on its lobes at `origin`,
-// using the given lobe radius and pre-built triangle path (one per HR tier).
-static void draw_heart(GContext *ctx, GPoint origin, int lobe_r, GPath *path) {
+// Draw a heart (accent colour) using the pre-built, per-tier-scaled path,
+// moved to `origin`.
+static void draw_heart(GContext *ctx, GPoint origin, GPath *path) {
   graphics_context_set_fill_color(ctx, s_accent_color);
   gpath_move_to(path, origin);
   gpath_draw_filled(ctx, path);
-  graphics_fill_circle(ctx, GPoint(origin.x - lobe_r, origin.y), lobe_r);
-  graphics_fill_circle(ctx, GPoint(origin.x + lobe_r, origin.y), lobe_r);
 }
 
 // Most recent heart rate in BPM, or 0 if unavailable / no reading yet.
@@ -370,7 +377,7 @@ static void canvas_update(Layer *layer, GContext *ctx) {
 #endif
 
   // --- Big current-location clock (hero, white) --------------------------
-  char big[12];
+  char big[16];
   fmt_time(&local, big, sizeof(big), false);
   graphics_context_set_text_color(ctx, GColorWhite);
 #if HR_SCALE
@@ -382,29 +389,39 @@ static void canvas_update(Layer *layer, GContext *ctx) {
                      GRect(0, LAY_CLK_TOP, w, clk_h),
                      GTextOverflowModeFill, GTextAlignmentCenter, NULL);
 
-  // --- Heart-rate line: heart + "<bpm> BPM" as one centred group ---------
+  // --- Heart-rate line: heart + bpm number as one centred group -----------
   // On emery/chalk the tier (font + heart size) grows with the free space, and
   // is stepped down if needed so the line always fits the HR-zone height.
-  char hr[12];
+  char hr[8];
   int bpm = current_heart_rate();
-  if (bpm > 0) { snprintf(hr, sizeof(hr), "%d BPM", bpm); }
-  else         { strncpy(hr, "-- BPM", sizeof(hr)); }
+  if (bpm > 0) { snprintf(hr, sizeof(hr), "%d", bpm); }
+  else         { strncpy(hr, "--", sizeof(hr)); }
 
 #if HR_SCALE
   const int hr_zone_top = LAY_CLK_BOT;
   const int hr_zone_h   = divider_y - LAY_CLK_BOT;
+  // The group (heart + text) must also fit the screen width -- at the large
+  // tier a 3-digit BPM reading can otherwise run off the edges and get
+  // clipped, so the shrink loop below checks width as well as height.
+  const int max_group_w = w - 2 * LAY_SIDE;
   int free_rows = max_rows - vis_n;
   if (free_rows < 0) { free_rows = 0; }
   int tier = (free_rows >= 2) ? 2 : free_rows;
   GSize hr_sz = graphics_text_layout_get_content_size(
       hr, s_hr[tier], GRect(0, 0, w, 80), GTextOverflowModeFill, GTextAlignmentLeft);
-  while (tier > 0 && hr_sz.h > hr_zone_h) {        // shrink until it fits
+  while (tier > 0 && (hr_sz.h > hr_zone_h ||
+                       5 * TIER_LOBE[tier] + hr_sz.w > max_group_w)) {  // shrink until it fits
     tier--;
     hr_sz = graphics_text_layout_get_content_size(
         hr, s_hr[tier], GRect(0, 0, w, 80), GTextOverflowModeFill, GTextAlignmentLeft);
   }
-  const int text_y   = hr_zone_top + (hr_zone_h - hr_sz.h) / 2;
-  const int heart_cy = text_y + hr_sz.h / 2 - (TIER_TRI[tier] - TIER_LOBE[tier]) / 2;
+  const int text_y = hr_zone_top + (hr_zone_h - hr_sz.h) / 2;
+  // The measured content box is taller than the digits' actual ink (most of
+  // the slack sits above the ink, not below), so centring the heart on the
+  // full box makes it look too high. Measured on-device: the ink's vertical
+  // centre sits ~5/8 of the way down the box, not at the geometric 1/2.
+  const int ink_center = text_y + (5 * hr_sz.h) / 8;
+  const int heart_cy = ink_center - (HEART_UNIT_CY * TIER_LOBE[tier]) / HEART_PX_SCALE;
 #else
   const int tier = 0;
   GSize hr_sz = graphics_text_layout_get_content_size(
@@ -416,7 +433,7 @@ static void canvas_update(Layer *layer, GContext *ctx) {
   const int heart_w = 4 * lobe;
   const int hr_gap  = lobe;
   const int group_x = (w - (heart_w + hr_gap + hr_sz.w)) / 2;
-  draw_heart(ctx, GPoint(group_x + heart_w / 2, heart_cy), lobe, s_heart[tier]);
+  draw_heart(ctx, GPoint(group_x + heart_w / 2, heart_cy), s_heart[tier]);
   graphics_context_set_text_color(ctx, GREY_COLOR);
   graphics_draw_text(ctx, hr, s_hr[tier],
                      GRect(group_x + heart_w + hr_gap, text_y, hr_sz.w + 4, hr_sz.h + 6),
@@ -455,7 +472,7 @@ static void canvas_update(Layer *layer, GContext *ctx) {
     const struct tm ct        = *gmtime(&city_epoch);
 
     // Time string + this row's +/-1 day-marker width (0 if same day).
-    char tbuf[12];
+    char tbuf[16];
     fmt_time(&ct, tbuf, sizeof(tbuf), true);
     const int dd = day_diff(&ct, &local);
     char mk[6] = "";
@@ -503,7 +520,10 @@ static void canvas_update(Layer *layer, GContext *ctx) {
 
 static void inbox_received(DictionaryIterator *iter, void *context) {
   Tuple *home = dict_find(iter, MESSAGE_KEY_HomeCity);
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wzero-length-bounds"  // pebble.h's cstring[0] FAM idiom
   if (home && home->value->cstring[0] != '\0') {
+#pragma GCC diagnostic pop
     strncpy(s_home_city, home->value->cstring, NAME_LEN - 1);
     s_home_city[NAME_LEN - 1] = '\0';
   }
@@ -616,10 +636,11 @@ static void init(void) {
 #endif
 
   for (int t = 0; t < NTIER; t++) {
-    s_heart_pts[t][0] = GPoint(-2 * TIER_LOBE[t], 0);
-    s_heart_pts[t][1] = GPoint( 2 * TIER_LOBE[t], 0);
-    s_heart_pts[t][2] = GPoint(0, TIER_TRI[t]);
-    s_heart_info[t].num_points = 3;
+    for (unsigned p = 0; p < HEART_NPTS; p++) {
+      s_heart_pts[t][p] = GPoint(HEART_UNIT_PTS[p].x * TIER_LOBE[t] / HEART_PX_SCALE,
+                                  HEART_UNIT_PTS[p].y * TIER_LOBE[t] / HEART_PX_SCALE);
+    }
+    s_heart_info[t].num_points = HEART_NPTS;
     s_heart_info[t].points = s_heart_pts[t];
     s_heart[t] = gpath_create(&s_heart_info[t]);
   }

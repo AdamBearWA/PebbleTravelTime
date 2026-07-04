@@ -161,6 +161,18 @@
         },
         {
           "type": "font",
+          "name": "FONT_ARCHIVO_SEMIBOLD_44",
+          "file": "fonts/Archivo-SemiBold.ttf",
+          "characterRegex": "[0-9A-Za-z -]",
+          "trackingAdjust": 1,
+          "targetPlatforms": [
+            "chalk",
+            "emery",
+            "gabbro"
+          ]
+        },
+        {
+          "type": "font",
           "name": "FONT_ARCHIVO_SEMIBOLD_15",
           "file": "fonts/Archivo-SemiBold.ttf",
           "characterRegex": "[0-9A-Za-z -]",
