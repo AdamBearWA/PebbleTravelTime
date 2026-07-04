@@ -15,7 +15,7 @@
 //     location, it is a duplicate of the big clock and is hidden.
 // ---------------------------------------------------------------------------
 
-#define MAX_CITIES 10
+#define MAX_CITIES 3
 #define NAME_LEN   24
 
 // Persist storage keys

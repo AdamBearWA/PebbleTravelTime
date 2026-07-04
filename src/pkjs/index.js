@@ -13,36 +13,142 @@
 //   fb: fallback offset in MINUTES east of UTC, used only if Intl/timeZone is
 //       unavailable on the device (ignores DST).
 var CITIES = [
-  { name: 'Honolulu',     tz: 'Pacific/Honolulu',     fb: -600 },
-  { name: 'Los Angeles',  tz: 'America/Los_Angeles',  fb: -480 },
-  { name: 'Denver',       tz: 'America/Denver',       fb: -420 },
-  { name: 'Chicago',      tz: 'America/Chicago',      fb: -360 },
-  { name: 'New York',     tz: 'America/New_York',     fb: -300 },
-  { name: 'Sao Paulo',    tz: 'America/Sao_Paulo',    fb: -180 },
-  { name: 'London',       tz: 'Europe/London',        fb: 0 },
-  { name: 'Paris',        tz: 'Europe/Paris',         fb: 60 },
-  { name: 'Berlin',       tz: 'Europe/Berlin',        fb: 60 },
-  { name: 'Cairo',        tz: 'Africa/Cairo',         fb: 120 },
-  { name: 'Moscow',       tz: 'Europe/Moscow',        fb: 180 },
-  { name: 'Dubai',        tz: 'Asia/Dubai',           fb: 240 },
-  { name: 'Karachi',      tz: 'Asia/Karachi',         fb: 300 },
-  { name: 'Mumbai',       tz: 'Asia/Kolkata',         fb: 330 },
-  { name: 'Dhaka',        tz: 'Asia/Dhaka',           fb: 360 },
-  { name: 'Bangkok',      tz: 'Asia/Bangkok',         fb: 420 },
-  { name: 'Singapore',    tz: 'Asia/Singapore',       fb: 480 },
-  { name: 'Hong Kong',    tz: 'Asia/Hong_Kong',       fb: 480 },
-  { name: 'Beijing',      tz: 'Asia/Shanghai',        fb: 480 },
-  { name: 'Perth',        tz: 'Australia/Perth',      fb: 480 },
-  { name: 'Tokyo',        tz: 'Asia/Tokyo',           fb: 540 },
-  { name: 'Seoul',        tz: 'Asia/Seoul',           fb: 540 },
-  { name: 'Brisbane',     tz: 'Australia/Brisbane',   fb: 600 },
-  { name: 'Sydney',       tz: 'Australia/Sydney',     fb: 600 },
-  { name: 'Auckland',     tz: 'Pacific/Auckland',     fb: 720 },
-  { name: 'Wanaka',       tz: 'Pacific/Auckland',     fb: 720 }
+  { name: 'Pago Pago',            tz: 'Pacific/Pago_Pago',               fb: -660 },
+  { name: 'Honolulu',             tz: 'Pacific/Honolulu',                fb: -600 },
+  { name: 'Anchorage',            tz: 'America/Anchorage',               fb: -540 },
+  { name: 'Los Angeles',          tz: 'America/Los_Angeles',             fb: -480 },
+  { name: 'Vancouver',            tz: 'America/Vancouver',               fb: -480 },
+  { name: 'Phoenix',              tz: 'America/Phoenix',                 fb: -420 },
+  { name: 'Denver',               tz: 'America/Denver',                  fb: -420 },
+  { name: 'Chicago',              tz: 'America/Chicago',                 fb: -360 },
+  { name: 'Mexico City',          tz: 'America/Mexico_City',             fb: -360 },
+  { name: 'Guatemala City',       tz: 'America/Guatemala',               fb: -360 },
+  { name: 'Costa Rica',           tz: 'America/Costa_Rica',              fb: -360 },
+  { name: 'New York',             tz: 'America/New_York',                fb: -300 },
+  { name: 'Toronto',              tz: 'America/Toronto',                 fb: -300 },
+  { name: 'Havana',               tz: 'America/Havana',                  fb: -300 },
+  { name: 'Panama City',          tz: 'America/Panama',                  fb: -300 },
+  { name: 'Bogota',               tz: 'America/Bogota',                  fb: -300 },
+  { name: 'Lima',                 tz: 'America/Lima',                    fb: -300 },
+  { name: 'Quito',                tz: 'America/Guayaquil',               fb: -300 },
+  { name: "St. John's",           tz: 'America/St_Johns',                fb: -210 },
+  { name: 'Halifax',              tz: 'America/Halifax',                 fb: -240 },
+  { name: 'Caracas',              tz: 'America/Caracas',                 fb: -240 },
+  { name: 'La Paz',               tz: 'America/La_Paz',                  fb: -240 },
+  { name: 'Asuncion',             tz: 'America/Asuncion',                fb: -240 },
+  { name: 'Santiago',             tz: 'America/Santiago',                fb: -240 },
+  { name: 'Sao Paulo',            tz: 'America/Sao_Paulo',               fb: -180 },
+  { name: 'Buenos Aires',         tz: 'America/Argentina/Buenos_Aires',  fb: -180 },
+  { name: 'Montevideo',           tz: 'America/Montevideo',              fb: -180 },
+  { name: 'London',               tz: 'Europe/London',                   fb: 0 },
+  { name: 'Dublin',               tz: 'Europe/Dublin',                   fb: 0 },
+  { name: 'Lisbon',               tz: 'Europe/Lisbon',                   fb: 0 },
+  { name: 'Reykjavik',            tz: 'Atlantic/Reykjavik',              fb: 0 },
+  { name: 'Accra',                tz: 'Africa/Accra',                    fb: 0 },
+  { name: 'Dakar',                tz: 'Africa/Dakar',                    fb: 0 },
+  { name: 'Paris',                tz: 'Europe/Paris',                    fb: 60 },
+  { name: 'Berlin',                tz: 'Europe/Berlin',                  fb: 60 },
+  { name: 'Madrid',               tz: 'Europe/Madrid',                   fb: 60 },
+  { name: 'Rome',                 tz: 'Europe/Rome',                     fb: 60 },
+  { name: 'Amsterdam',            tz: 'Europe/Amsterdam',                fb: 60 },
+  { name: 'Brussels',             tz: 'Europe/Brussels',                 fb: 60 },
+  { name: 'Zurich',               tz: 'Europe/Zurich',                   fb: 60 },
+  { name: 'Vienna',               tz: 'Europe/Vienna',                   fb: 60 },
+  { name: 'Warsaw',               tz: 'Europe/Warsaw',                   fb: 60 },
+  { name: 'Stockholm',            tz: 'Europe/Stockholm',                fb: 60 },
+  { name: 'Copenhagen',           tz: 'Europe/Copenhagen',               fb: 60 },
+  { name: 'Oslo',                 tz: 'Europe/Oslo',                     fb: 60 },
+  { name: 'Budapest',             tz: 'Europe/Budapest',                 fb: 60 },
+  { name: 'Prague',               tz: 'Europe/Prague',                   fb: 60 },
+  { name: 'Belgrade',             tz: 'Europe/Belgrade',                 fb: 60 },
+  { name: 'Casablanca',           tz: 'Africa/Casablanca',               fb: 60 },
+  { name: 'Algiers',              tz: 'Africa/Algiers',                  fb: 60 },
+  { name: 'Tunis',                tz: 'Africa/Tunis',                    fb: 60 },
+  { name: 'Kinshasa',             tz: 'Africa/Kinshasa',                 fb: 60 },
+  { name: 'Luanda',               tz: 'Africa/Luanda',                   fb: 60 },
+  { name: 'Lagos',                tz: 'Africa/Lagos',                    fb: 60 },
+  { name: 'Cairo',                tz: 'Africa/Cairo',                    fb: 120 },
+  { name: 'Athens',               tz: 'Europe/Athens',                   fb: 120 },
+  { name: 'Helsinki',             tz: 'Europe/Helsinki',                 fb: 120 },
+  { name: 'Bucharest',            tz: 'Europe/Bucharest',                fb: 120 },
+  { name: 'Kyiv',                 tz: 'Europe/Kyiv',                     fb: 120 },
+  { name: 'Sofia',                tz: 'Europe/Sofia',                    fb: 120 },
+  { name: 'Riga',                 tz: 'Europe/Riga',                     fb: 120 },
+  { name: 'Vilnius',              tz: 'Europe/Vilnius',                  fb: 120 },
+  { name: 'Tallinn',              tz: 'Europe/Tallinn',                  fb: 120 },
+  { name: 'Johannesburg',         tz: 'Africa/Johannesburg',             fb: 120 },
+  { name: 'Tripoli',              tz: 'Africa/Tripoli',                  fb: 120 },
+  { name: 'Khartoum',             tz: 'Africa/Khartoum',                 fb: 120 },
+  { name: 'Harare',               tz: 'Africa/Harare',                   fb: 120 },
+  { name: 'Windhoek',             tz: 'Africa/Windhoek',                 fb: 120 },
+  { name: 'Jerusalem',            tz: 'Asia/Jerusalem',                  fb: 120 },
+  { name: 'Amman',                tz: 'Asia/Amman',                      fb: 120 },
+  { name: 'Beirut',                tz: 'Asia/Beirut',                    fb: 120 },
+  { name: 'Moscow',               tz: 'Europe/Moscow',                   fb: 180 },
+  { name: 'Minsk',                tz: 'Europe/Minsk',                    fb: 180 },
+  { name: 'Istanbul',             tz: 'Europe/Istanbul',                 fb: 180 },
+  { name: 'Nairobi',              tz: 'Africa/Nairobi',                  fb: 180 },
+  { name: 'Addis Ababa',          tz: 'Africa/Addis_Ababa',              fb: 180 },
+  { name: 'Kampala',              tz: 'Africa/Kampala',                  fb: 180 },
+  { name: 'Dar es Salaam',        tz: 'Africa/Dar_es_Salaam',            fb: 180 },
+  { name: 'Riyadh',               tz: 'Asia/Riyadh',                     fb: 180 },
+  { name: 'Doha',                 tz: 'Asia/Qatar',                      fb: 180 },
+  { name: 'Baghdad',              tz: 'Asia/Baghdad',                    fb: 180 },
+  { name: 'Kuwait City',          tz: 'Asia/Kuwait',                     fb: 180 },
+  { name: 'Tehran',               tz: 'Asia/Tehran',                     fb: 210 },
+  { name: 'Dubai',                tz: 'Asia/Dubai',                      fb: 240 },
+  { name: 'Baku',                 tz: 'Asia/Baku',                       fb: 240 },
+  { name: 'Tbilisi',              tz: 'Asia/Tbilisi',                    fb: 240 },
+  { name: 'Muscat',               tz: 'Asia/Muscat',                     fb: 240 },
+  { name: 'Kabul',                tz: 'Asia/Kabul',                      fb: 270 },
+  { name: 'Karachi',              tz: 'Asia/Karachi',                    fb: 300 },
+  { name: 'Tashkent',             tz: 'Asia/Tashkent',                   fb: 300 },
+  { name: 'Yekaterinburg',        tz: 'Asia/Yekaterinburg',              fb: 300 },
+  { name: 'Dushanbe',             tz: 'Asia/Dushanbe',                   fb: 300 },
+  { name: 'Mumbai',               tz: 'Asia/Kolkata',                    fb: 330 },
+  { name: 'Colombo',              tz: 'Asia/Colombo',                    fb: 330 },
+  { name: 'Kathmandu',            tz: 'Asia/Kathmandu',                  fb: 345 },
+  { name: 'Dhaka',                tz: 'Asia/Dhaka',                      fb: 360 },
+  { name: 'Almaty',               tz: 'Asia/Almaty',                     fb: 360 },
+  { name: 'Bishkek',              tz: 'Asia/Bishkek',                    fb: 360 },
+  { name: 'Yangon',               tz: 'Asia/Yangon',                     fb: 390 },
+  { name: 'Bangkok',              tz: 'Asia/Bangkok',                    fb: 420 },
+  { name: 'Jakarta',              tz: 'Asia/Jakarta',                    fb: 420 },
+  { name: 'Ho Chi Minh City',     tz: 'Asia/Ho_Chi_Minh',                fb: 420 },
+  { name: 'Phnom Penh',           tz: 'Asia/Phnom_Penh',                 fb: 420 },
+  { name: 'Novosibirsk',          tz: 'Asia/Novosibirsk',                fb: 420 },
+  { name: 'Singapore',            tz: 'Asia/Singapore',                  fb: 480 },
+  { name: 'Hong Kong',            tz: 'Asia/Hong_Kong',                  fb: 480 },
+  { name: 'Beijing',              tz: 'Asia/Shanghai',                   fb: 480 },
+  { name: 'Perth',                tz: 'Australia/Perth',                 fb: 480 },
+  { name: 'Kuala Lumpur',         tz: 'Asia/Kuala_Lumpur',               fb: 480 },
+  { name: 'Manila',               tz: 'Asia/Manila',                     fb: 480 },
+  { name: 'Taipei',               tz: 'Asia/Taipei',                     fb: 480 },
+  { name: 'Ulaanbaatar',          tz: 'Asia/Ulaanbaatar',                fb: 480 },
+  { name: 'Bandar Seri Begawan',  tz: 'Asia/Brunei',                     fb: 480 },
+  { name: 'Irkutsk',              tz: 'Asia/Irkutsk',                    fb: 480 },
+  { name: 'Tokyo',                tz: 'Asia/Tokyo',                      fb: 540 },
+  { name: 'Seoul',                tz: 'Asia/Seoul',                      fb: 540 },
+  { name: 'Pyongyang',            tz: 'Asia/Pyongyang',                  fb: 540 },
+  { name: 'Dili',                 tz: 'Asia/Dili',                       fb: 540 },
+  { name: 'Adelaide',             tz: 'Australia/Adelaide',              fb: 570 },
+  { name: 'Darwin',               tz: 'Australia/Darwin',                fb: 570 },
+  { name: 'Brisbane',             tz: 'Australia/Brisbane',              fb: 600 },
+  { name: 'Sydney',               tz: 'Australia/Sydney',                fb: 600 },
+  { name: 'Melbourne',            tz: 'Australia/Melbourne',             fb: 600 },
+  { name: 'Guam',                 tz: 'Pacific/Guam',                    fb: 600 },
+  { name: 'Port Moresby',         tz: 'Pacific/Port_Moresby',            fb: 600 },
+  { name: 'Vladivostok',          tz: 'Asia/Vladivostok',                fb: 600 },
+  { name: 'Noumea',               tz: 'Pacific/Noumea',                  fb: 660 },
+  { name: 'Honiara',              tz: 'Pacific/Guadalcanal',             fb: 660 },
+  { name: 'Auckland',             tz: 'Pacific/Auckland',                fb: 720 },
+  { name: 'Wanaka',               tz: 'Pacific/Auckland',                fb: 720 },
+  { name: 'Suva',                 tz: 'Pacific/Fiji',                    fb: 720 },
+  { name: "Nuku'alofa",           tz: 'Pacific/Tongatapu',               fb: 780 }
 ];
 
 // Cities selected on first run, before the user opens settings.
-var DEFAULT_SELECTION = ['Perth', 'Brisbane', 'Sydney', 'Wanaka'];
+var DEFAULT_SELECTION = ['Perth', 'Brisbane', 'Sydney'];
 
 // Accent colour. Selectable from the settings page (a palette of Pebble Time 2
 // band colours); defaults to the brand blue (GColorVividCerulean). Sent to the
@@ -235,6 +341,9 @@ function buildConfigPage(selected, accent) {
     '.sel li .nm{flex:1;font-size:17px;border:0;background:transparent;color:#111;padding:4px 0}' +
     '.sel li .tz{font-size:12px;color:#999;margin:0 10px;white-space:nowrap}' +
     '.sel li .rm{border:0;background:#eee;color:#c00;font-size:18px;width:30px;height:30px;border-radius:15px;position:static}' +
+    '.sel li .ud{display:flex;flex-direction:column;margin-right:10px}' +
+    '.sel li .mv{border:0;background:none;color:#0a86c8;font-size:12px;line-height:1;padding:3px 4px;position:static}' +
+    '.sel li .mv:disabled{color:#ddd}' +
     '.res li{cursor:pointer}' +
     '.res li .nm{flex:1;font-size:17px}' +
     '.res li .tm{font-size:13px;color:#0a86c8;margin-left:10px}' +
@@ -248,7 +357,7 @@ function buildConfigPage(selected, accent) {
     '.sw.on{border-color:#111;box-shadow:0 0 0 2px #111}' +
     '</style></head><body>' +
     '<header>Travel Time</header>' +
-    '<p class="hint">Search for any city or timezone and tap to add it. Tap a name to rename it. A city in your current timezone is hidden on the watch. Up to 10.</p>' +
+    '<p class="hint">Search for any city or timezone and tap to add it. Tap a name to rename it. A city in your current timezone is hidden on the watch. Up to 3.</p>' +
     '<div class="sec">Showing on watch</div><ul id="sel" class="sel"></ul>' +
     '<div class="sec">Accent colour</div><div id="bands" class="bands"></div>' +
     '<input id="q" type="search" placeholder="Search cities (Tokyo, New York, Paris)" autocomplete="off">' +
@@ -257,7 +366,7 @@ function buildConfigPage(selected, accent) {
     '<script>' +
     'var SEL=JSON.parse(\'' + selJson + '\');' +
     'var FB=JSON.parse(\'' + fbZonesJson + '\');' +
-    'var MAX=10;' +
+    'var MAX=3;' +
     'function disp(tz){return tz.split("/").pop().replace(/_/g," ");}' +
     'function allZones(){try{if(Intl.supportedValuesOf){return Intl.supportedValuesOf("timeZone").map(function(z){return {tz:z,name:disp(z)};});}}catch(e){}return FB;}' +
     'var ZL=allZones();' +
@@ -272,12 +381,18 @@ function buildConfigPage(selected, accent) {
     'function renderBands(){bandsEl.innerHTML="";BANDS.forEach(function(bd){var s=document.createElement("div");s.className="sw"+(bd.h.toLowerCase()===ACC.toLowerCase()?" on":"");s.style.background=bd.h;s.title=bd.n;s.addEventListener("click",function(){ACC=bd.h;renderBands();});bandsEl.appendChild(s);});}' +
     'function renderSel(){selEl.innerHTML="";if(!SEL.length){var d=document.createElement("div");d.className="empty";d.textContent="No cities yet. Search below to add some.";selEl.appendChild(d);}' +
     'SEL.forEach(function(c,i){var li=document.createElement("li");' +
+    'var ud=document.createElement("div");ud.className="ud";' +
+    'var up=document.createElement("button");up.className="mv";up.textContent="\\u25b2";up.disabled=(i===0);' +
+    'up.addEventListener("click",function(){var t=SEL[i-1];SEL[i-1]=SEL[i];SEL[i]=t;renderSel();});' +
+    'var dn=document.createElement("button");dn.className="mv";dn.textContent="\\u25bc";dn.disabled=(i===SEL.length-1);' +
+    'dn.addEventListener("click",function(){var t=SEL[i+1];SEL[i+1]=SEL[i];SEL[i]=t;renderSel();});' +
+    'ud.appendChild(up);ud.appendChild(dn);' +
     'var nm=document.createElement("input");nm.className="nm";nm.value=c.name;nm.maxLength=20;' +
     'nm.addEventListener("input",function(){SEL[i].name=nm.value;});' +
     'var tz=document.createElement("span");tz.className="tz";tz.textContent=disp(c.tz);' +
     'var rm=document.createElement("button");rm.className="rm";rm.textContent="\\u00d7";' +
     'rm.addEventListener("click",function(){SEL.splice(i,1);renderSel();renderRes();});' +
-    'li.appendChild(nm);li.appendChild(tz);li.appendChild(rm);selEl.appendChild(li);});}' +
+    'li.appendChild(ud);li.appendChild(nm);li.appendChild(tz);li.appendChild(rm);selEl.appendChild(li);});}' +
     'function has(tz){return SEL.some(function(s){return s.tz===tz;});}' +
     'function renderRes(){var q=qEl.value.trim().toLowerCase();resEl.innerHTML="";if(!q){return;}' +
     'var hits=[];for(var i=0;i<ZL.length&&hits.length<40;i++){var z=ZL[i];if(has(z.tz))continue;' +
