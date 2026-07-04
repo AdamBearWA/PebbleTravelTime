@@ -46,8 +46,13 @@ or timezone and tap to add it, tap a name to rename it, and remove with ×. Pick
 an **accent colour** — blue, red, or grey, matching the Pebble Time 2 band
 colours (defaults to blue; applies to the city times, the divider, and the heart
 on the colour models — the black-and-white models stay white). Tap **Save**. The settings
-page is fully self-contained (served as a `data:` URI) — no web hosting
-required.
+page itself is self-contained (served as a `data:` URI) and its built-in city/timezone
+list works fully offline. If there's a connection, it also fetches a much larger
+worldwide city list (`data/cities.json`, ~34,000 cities derived from
+[GeoNames](https://www.geonames.org), CC BY 4.0) from a CDN mirror of this repo, so
+cities that don't happen to be a timezone's "representative city" (e.g. Wellington,
+which shares `Pacific/Auckland` with Auckland) are still searchable. If offline, the
+built-in list is used instead.
 
 ## Building
 

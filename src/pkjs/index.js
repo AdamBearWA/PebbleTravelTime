@@ -142,6 +142,7 @@ var CITIES = [
   { name: 'Noumea',               tz: 'Pacific/Noumea',                  fb: 660 },
   { name: 'Honiara',              tz: 'Pacific/Guadalcanal',             fb: 660 },
   { name: 'Auckland',             tz: 'Pacific/Auckland',                fb: 720 },
+  { name: 'Wellington',           tz: 'Pacific/Auckland',                fb: 720 },
   { name: 'Wanaka',               tz: 'Pacific/Auckland',                fb: 720 },
   { name: 'Suva',                 tz: 'Pacific/Fiji',                    fb: 720 },
   { name: "Nuku'alofa",           tz: 'Pacific/Tongatapu',               fb: 780 }
@@ -377,6 +378,7 @@ function buildConfigPage(selected, accent) {
     '</style></head><body>' +
     '<header>Travel Time</header>' +
     '<p class="hint">Search for any city or timezone and tap to add it. Tap a name to rename it. A city in your current timezone is hidden on the watch. Up to 3.</p>' +
+    '<p id="credit" class="hint" style="font-size:11px;padding-top:0;display:none">Extended city list &copy; <a href="https://www.geonames.org" target="_blank" style="color:inherit">GeoNames.org</a>, CC BY 4.0</p>' +
     '<div class="sec">Showing on watch</div><ul id="sel" class="sel"></ul>' +
     '<div class="sec">Accent colour</div><div id="bands" class="bands"></div>' +
     '<input id="q" type="search" placeholder="Search cities (Tokyo, New York, Paris)" autocomplete="off">' +
@@ -387,8 +389,24 @@ function buildConfigPage(selected, accent) {
     'var FB=JSON.parse(\'' + fbZonesJson + '\');' +
     'var MAX=3;' +
     'function disp(tz){return tz.split("/").pop().replace(/_/g," ");}' +
-    'function allZones(){try{if(Intl.supportedValuesOf){return Intl.supportedValuesOf("timeZone").map(function(z){return {tz:z,name:disp(z)};});}}catch(e){}return FB;}' +
+    'function allZones(){var list;try{if(Intl.supportedValuesOf){list=Intl.supportedValuesOf("timeZone").map(function(z){return {tz:z,name:disp(z)};});}}catch(e){}if(!list)list=FB.slice();' +
+    'FB.forEach(function(c){if(!list.some(function(z){return z.name===c.name&&z.tz===c.tz;}))list.push(c);});return list;}' +
     'var ZL=allZones();' +
+    // Baseline ZL above (curated cities + phone's IANA timezone list) always works
+    // offline. On top of that, best-effort fetch a much larger worldwide city
+    // list (tens of thousands of cities, each with its real timezone) from a
+    // CDN mirror of this repo, so cities that aren't a timezone's "representative
+    // city" (e.g. Wellington, which shares Pacific/Auckland with Auckland) are
+    // still searchable. Silently keeps the baseline if offline or blocked.
+    'var CITIES_URL="https://cdn.jsdelivr.net/gh/AdamBearWA/PebbleTravelTime@main/data/cities.json";' +
+    'function fetchBigList(){try{var ctrl=new AbortController();var timer=setTimeout(function(){ctrl.abort();},8000);' +
+    'fetch(CITIES_URL,{signal:ctrl.signal}).then(function(r){clearTimeout(timer);return r.json();}).then(function(arr){' +
+    'var seen={};ZL.forEach(function(z){seen[z.name.toLowerCase()+"|"+z.tz]=true;});var added=[];' +
+    'for(var i=0;i<arr.length;i++){var nm=arr[i][0],cc=arr[i][1],tz=arr[i][2];var key=nm.toLowerCase()+"|"+tz;if(seen[key])continue;seen[key]=true;' +
+    'added.push({tz:tz,name:nm+", "+cc});}' +
+    'ZL=ZL.concat(added);document.getElementById("credit").style.display="";renderRes();' +
+    '}).catch(function(){});}catch(e){}}' +
+    'fetchBigList();' +
     'function offFor(tz){try{var n=new Date();var f=new Intl.DateTimeFormat("en-US",{timeZone:tz,hour12:false,year:"numeric",month:"numeric",day:"numeric",hour:"numeric",minute:"numeric",second:"numeric"});var p={};f.formatToParts(n).forEach(function(x){p[x.type]=x.value;});var h=parseInt(p.hour,10)%24;var u=Date.UTC(p.year,p.month-1,p.day,h,p.minute,p.second);return Math.round((u-n.getTime())/60000)*60;}catch(e){return 0;}}' +
     'function nowIn(tz){try{return new Intl.DateTimeFormat([],{timeZone:tz,hour:"2-digit",minute:"2-digit"}).format(new Date());}catch(e){return "";}}' +
     'var selEl=document.getElementById("sel"),resEl=document.getElementById("results"),qEl=document.getElementById("q");' +
