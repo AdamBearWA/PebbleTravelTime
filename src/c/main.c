@@ -60,6 +60,7 @@ static GFont s_font_name;    // city name, grey, UPPERCASE
 //   (smallest HR-zone height); the others use fixed LAY_HR_TOP/LAY_DIV_Y/CAP.
 #if defined(PBL_PLATFORM_EMERY)
   #define HR_SCALE 1
+  #define HR_CAPABLE 1
   #define CLK_RID   RESOURCE_ID_FONT_ARCHIVO_BOLD_68
   #define TIME_RID  RESOURCE_ID_FONT_ARCHIVO_BOLD_28
   #define NAME_RID  RESOURCE_ID_FONT_ARCHIVO_SEMIBOLD_16
@@ -78,6 +79,7 @@ static GFont s_font_name;    // city name, grey, UPPERCASE
   #define LAY_LIST_BOTTOM 220
 #elif defined(PBL_PLATFORM_CHALK)
   #define HR_SCALE 1
+  #define HR_CAPABLE 1
   #define CLK_RID   RESOURCE_ID_FONT_ARCHIVO_BOLD_54
   #define TIME_RID  RESOURCE_ID_FONT_ARCHIVO_BOLD_24
   #define NAME_RID  RESOURCE_ID_FONT_ARCHIVO_SEMIBOLD_14
@@ -96,6 +98,7 @@ static GFont s_font_name;    // city name, grey, UPPERCASE
   #define LAY_LIST_BOTTOM 146 // round: anchor above the narrow bottom corners
 #elif defined(PBL_PLATFORM_GABBRO)   /* 260x260 round, colour, health */
   #define HR_SCALE 1
+  #define HR_CAPABLE 1
   #define CLK_RID   RESOURCE_ID_FONT_ARCHIVO_BOLD_68
   #define TIME_RID  RESOURCE_ID_FONT_ARCHIVO_BOLD_28
   #define NAME_RID  RESOURCE_ID_FONT_ARCHIVO_SEMIBOLD_16
@@ -112,8 +115,9 @@ static GFont s_font_name;    // city name, grey, UPPERCASE
   #define LAY_SIDE    40      // round: keep rows inside the circle
   #define LAY_NAME_DY 12
   #define LAY_LIST_BOTTOM 222 // round: anchor above the narrow bottom corners
-#elif defined(PBL_PLATFORM_BASALT)
+#elif defined(PBL_PLATFORM_BASALT)   /* Pebble Time -- HealthService, but no HR sensor */
   #define HR_SCALE 0
+  #define HR_CAPABLE 0
   #define CLK_RID  RESOURCE_ID_FONT_ARCHIVO_BOLD_44
   #define TIME_RID RESOURCE_ID_FONT_ARCHIVO_BOLD_22
   #define NAME_RID RESOURCE_ID_FONT_ARCHIVO_SEMIBOLD_14
@@ -127,8 +131,21 @@ static GFont s_font_name;    // city name, grey, UPPERCASE
   #define LAY_SIDE    7
   #define LAY_NAME_DY 8
   #define LAY_LIST_BOTTOM 162
-#else   /* aplite / diorite -- 1-bit, 144x168, system fonts (no Archivo bundled) */
+#elif defined(PBL_PLATFORM_DIORITE)   /* Pebble 2 -- 1-bit, 144x168, HR sensor */
   #define HR_SCALE 0
+  #define HR_CAPABLE 1
+  #define HEART_R     5
+  #define LAY_CLK_TOP 6
+  #define LAY_HR_TOP  54
+  #define LAY_HR_CAP  11
+  #define LAY_DIV_Y   80
+  #define LAY_ROW     26
+  #define LAY_SIDE    7
+  #define LAY_NAME_DY 5
+  #define LAY_LIST_BOTTOM 162
+#else   /* aplite -- 1-bit, 144x168, no HealthService at all */
+  #define HR_SCALE 0
+  #define HR_CAPABLE 0
   #define HEART_R     5
   #define LAY_CLK_TOP 6
   #define LAY_HR_TOP  54
@@ -255,6 +272,7 @@ static int day_diff(const struct tm *city, const struct tm *home) {
   return 0;
 }
 
+#if HR_CAPABLE
 // Draw a heart (accent colour) using the pre-built, per-tier-scaled path,
 // moved to `origin`.
 static void draw_heart(GContext *ctx, GPoint origin, GPath *path) {
@@ -265,14 +283,13 @@ static void draw_heart(GContext *ctx, GPoint origin, GPath *path) {
 
 // Most recent heart rate in BPM, or 0 if unavailable / no reading yet.
 static int current_heart_rate(void) {
-#if defined(PBL_HEALTH)
   HealthValue v = health_service_peek_current_value(HealthMetricHeartRateBPM);
   if (v > 0) {
     return (int) v;
   }
-#endif
   return 0;
 }
+#endif
 
 // ---------------------------------------------------------------------------
 // Persistence (lets the face render correct names/offsets before JS connects)
@@ -392,6 +409,10 @@ static void canvas_update(Layer *layer, GContext *ctx) {
   // --- Heart-rate line: heart + bpm number as one centred group -----------
   // On emery/chalk the tier (font + heart size) grows with the free space, and
   // is stepped down if needed so the line always fits the HR-zone height.
+  // Skipped entirely on platforms with no HR sensor (aplite, basalt) -- there
+  // is nothing meaningful to show, so neither the heart nor a "--" placeholder
+  // is drawn.
+#if HR_CAPABLE
   char hr[8];
   int bpm = current_heart_rate();
   if (bpm > 0) { snprintf(hr, sizeof(hr), "%d", bpm); }
@@ -453,6 +474,7 @@ static void canvas_update(Layer *layer, GContext *ctx) {
   graphics_draw_text(ctx, hr, s_hr[tier],
                      GRect(group_x + heart_w + hr_gap, text_y, hr_sz.w + 4, hr_sz.h + 6),
                      GTextOverflowModeFill, GTextAlignmentLeft, NULL);
+#endif  // HR_CAPABLE
 
   // --- Hairline divider (thin accent) ------------------------------------
   graphics_context_set_stroke_color(ctx, s_accent_color);
@@ -608,7 +630,7 @@ static void tick_handler(struct tm *tick_time, TimeUnits units_changed) {
   }
 }
 
-#if defined(PBL_HEALTH)
+#if HR_CAPABLE
 static void health_handler(HealthEventType event, void *context) {
   if ((event == HealthEventHeartRateUpdate || event == HealthEventSignificantUpdate)
       && s_canvas) {
@@ -676,13 +698,13 @@ static void init(void) {
 
   tick_timer_service_subscribe(MINUTE_UNIT, tick_handler);
 
-#if defined(PBL_HEALTH)
+#if HR_CAPABLE
   health_service_events_subscribe(health_handler, NULL);
 #endif
 }
 
 static void deinit(void) {
-#if defined(PBL_HEALTH)
+#if HR_CAPABLE
   health_service_events_unsubscribe();
 #endif
   tick_timer_service_unsubscribe();
