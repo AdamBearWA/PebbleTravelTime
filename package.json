@@ -77,7 +77,7 @@
           "type": "font",
           "name": "FONT_ARCHIVO_BOLD_28",
           "file": "fonts/Archivo-Bold.ttf",
-          "characterRegex": "[0-9: +-]",
+          "characterRegex": "[0-9: +ap-]",
           "targetPlatforms": [
             "emery",
             "gabbro"
@@ -87,7 +87,7 @@
           "type": "font",
           "name": "FONT_ARCHIVO_BOLD_24",
           "file": "fonts/Archivo-Bold.ttf",
-          "characterRegex": "[0-9: +-]",
+          "characterRegex": "[0-9: +ap-]",
           "targetPlatforms": [
             "chalk"
           ]
@@ -96,7 +96,7 @@
           "type": "font",
           "name": "FONT_ARCHIVO_BOLD_22",
           "file": "fonts/Archivo-Bold.ttf",
-          "characterRegex": "[0-9: +-]",
+          "characterRegex": "[0-9: +ap-]",
           "targetPlatforms": [
             "basalt"
           ]

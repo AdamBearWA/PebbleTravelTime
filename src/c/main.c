@@ -499,12 +499,13 @@ static void canvas_update(Layer *layer, GContext *ctx) {
     return;
   }
 
-  // Reserve exactly the measured "HH:MM" width on the right for the time; each
-  // name gets the remainder (minus that row's day marker, if any) and
-  // ellipsizes on a single line. Keeps the time unclipped even at 144px, and
-  // only the row with a marker gives up name width.
+  // Reserve exactly the measured widest-time width on the right ("HH:MM", or
+  // "HH:MMp" in 12h mode, where fmt_time appends an a/p suffix); each name
+  // gets the remainder (minus that row's day marker, if any) and ellipsizes on
+  // a single line. Keeps the time unclipped even at 144px, and only the row
+  // with a marker gives up name width.
   const int time_w = graphics_text_layout_get_content_size(
-      "00:00", s_font_time, GRect(0, 0, w, 60),
+      clock_is_24h_style() ? "00:00" : "00:00p", s_font_time, GRect(0, 0, w, 60),
       GTextOverflowModeFill, GTextAlignmentLeft).w;
   const int name_lh = graphics_text_layout_get_content_size(
       "Ag", s_font_name, GRect(0, 0, w, 60),
