@@ -10,9 +10,9 @@ A world-clock watchface for the **Pebble Time 2** (and other Pebble models).
   marker when their calendar date differs from yours.
 - If an added city happens to be in **your current timezone**, it's a duplicate
   of the big clock, so it's **automatically hidden**.
-- A **heart icon + current BPM** is shown below the clock, or above it on the
-  round watches where it fills the empty cap of the circle (uses the watch's
-  heart-rate sensor; shows `--` until a reading is available).
+- A **heart icon + current BPM** is shown above the clock on watches with a
+  heart-rate sensor (shows `--` until a reading is available); the Pebble Time
+  and Pebble Classic have no sensor, so they show no heart-rate line.
 
 ## Screenshots
 

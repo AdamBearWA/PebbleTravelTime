@@ -12,7 +12,7 @@ in `store/screenshots/`; the release binary is `build/PebbleTravelTime.pbw`.
 | Type / Category | Watchface |
 | UUID | `d1f9c2a4-7b3e-4f6a-9c2d-8e5a1b0f3c77` |
 | Developer | AdamBearWA |
-| Version | 1.4.0 (see `package.json`) |
+| Version | 1.4.1 (see `package.json`) |
 | Binary (`.pbw`) | `build/PebbleTravelTime.pbw` |
 | Source URL | <https://github.com/AdamBearWA/PebbleTravelTime> |
 
@@ -23,7 +23,7 @@ in `store/screenshots/`; the release binary is `build/PebbleTravelTime.pbw`.
 ## Description
 
 Travel Time keeps you grounded across time zones. A big, high-contrast clock
-shows your current local time, your live heart rate sits alongside it, and a
+shows your current local time, your live heart rate sits just above it, and a
 clean list of city times — anywhere in the world — fills the rest of the face.
 
 Add cities by searching the full time-zone database right from your phone (no
@@ -33,9 +33,9 @@ remove with a tap. City times are DST-aware and stay correct as you travel.
 **Features**
 
 - Large, white local-time clock (24h or 12h — follows your watch setting)
-- Live heart rate (on watches with a heart-rate sensor) with an
-  accent-coloured heart that grows to fill the space when you are tracking
-  fewer cities; on round watches it sits above the clock
+- Live heart rate above the clock (on watches with a heart-rate sensor), with
+  an accent-coloured heart that grows to fill the space when you are tracking
+  fewer cities
 - Search & add *any* city / time zone from the phone settings, rename them
   freely, and drag to reorder
 - Shows up to three cities (two on round watches), and lets you save one spare
@@ -58,8 +58,11 @@ no override), so publishing them on every release duplicates them. The publish
 workflow therefore skips screenshots; upload/replace them on the dashboard.
 
 The dashboard gallery was last updated for **v1.4.0**, when the chalk and
-gabbro images changed (heart rate moved above the clock). Whenever files in
-`store/screenshots/` change, replace the matching images on the dashboard.
+gabbro images changed (heart rate moved above the clock). **v1.4.1** changed
+the emery and diorite images the same way, so those four files (`emery.png`,
+`emery-red.png`, `emery-grey.png`, `diorite.png`) still need replacing on the
+dashboard. Whenever files in `store/screenshots/` change, replace the matching
+images on the dashboard.
 
 Default (blue accent) — one per platform, native resolution:
 

@@ -54,10 +54,12 @@ static GFont s_font_name;    // city name, grey, UPPERCASE
 // to the shortened, bottom-anchored list. Positions combine with
 // layer_get_bounds() at draw time.
 //
-// On the round watches (chalk, gabbro -- HR_TOP) the heart-rate line sits ABOVE
-// the clock instead, in the otherwise empty cap of the circle: the heart-rate
-// line and clock are stacked and centred between the top of the screen and
-// the divider, and the tier is also limited by the circle's width up there.
+// The heart-rate line sits ABOVE the clock on every watch that shows one. On
+// the scaling platforms (emery, chalk, gabbro -- HR_TOP) the heart-rate line and
+// clock are stacked and centred between the top of the screen and the divider;
+// on the round ones the tier is also limited by the circle's width up there.
+// diorite uses fixed positions (LAY_HR_TOP above LAY_CLK_TOP). basalt and
+// aplite have no heart-rate sensor and draw no heart-rate line at all.
 //
 //   *_RID       : bundled Archivo resource per role (colour models)
 //   HR_RID_M/L  : medium / large heart-rate fonts for the scaling tiers
@@ -87,6 +89,12 @@ static GFont s_font_name;    // city name, grey, UPPERCASE
   #define LAY_SIDE    8
   #define LAY_NAME_DY 11
   #define LAY_LIST_BOTTOM 220
+  #define HR_TOP 1            // heart-rate line sits above the clock
+  #define LAY_TOP_SAFE    6   // highest y the heart-rate line may start at
+  #define LAY_CLK_INK_DY  20  // clock text box top -> top of the digits' ink
+  #define LAY_CLK_INK_H   49  // height of the clock digits' ink
+  #define LAY_HR_CLK_GAP  6   // heart-rate line bottom -> clock ink top
+  #define LAY_CLK_DIV_GAP 9   // clock ink bottom -> divider
 #elif defined(PBL_PLATFORM_CHALK)
   #define HR_SCALE 1
   #define HR_CAPABLE 1
@@ -161,8 +169,8 @@ static GFont s_font_name;    // city name, grey, UPPERCASE
   #define HR_SCALE 0
   #define HR_CAPABLE 1
   #define HEART_R     5
-  #define LAY_CLK_TOP 6
-  #define LAY_HR_TOP  54
+  #define LAY_CLK_TOP 19     // clock sits below the heart-rate line
+  #define LAY_HR_TOP  2      // heart-rate line at the top of the screen
   #define LAY_HR_CAP  11
   #define LAY_DIV_Y   80
   #define LAY_ROW     26
@@ -306,7 +314,7 @@ static int day_diff(const struct tm *city, const struct tm *home) {
   return 0;
 }
 
-#if HR_TOP
+#if HR_TOP && defined(PBL_ROUND)
 // Integer square root (floor), for the round watches' circle-width test.
 static int isqrt(int n) {
   int r = 0;
@@ -436,8 +444,8 @@ static void canvas_update(Layer *layer, GContext *ctx) {
   const int divider_y = LAY_DIV_Y;
 #endif
 
-  // Top of the clock's text box. Fixed, except on the round watches where the
-  // clock sits below the heart-rate line and moves with it (set below).
+  // Top of the clock's text box. Fixed, except on the HR_TOP platforms where
+  // the clock sits below the heart-rate line and moves with it (set below).
   int clk_top = LAY_CLK_TOP;
 
   // --- Heart-rate line: heart + bpm number as one centred group -----------
@@ -453,15 +461,16 @@ static void canvas_update(Layer *layer, GContext *ctx) {
   else         { strncpy(hr, "--", sizeof(hr)); }
 
 #if HR_TOP
-  // Round: stack the heart-rate line over the clock and centre the pair
-  // between the top of the screen and the divider. Start from the tier the
+  // Stack the heart-rate line over the clock and centre the pair between the
+  // top of the screen and the divider. Start from the tier the
   // free rows allow and step down until the stack fits that height AND the
-  // heart-rate line fits the circle's width at the height it lands on.
+  // heart-rate line fits the screen's width at the height it lands on (on a
+  // round watch, the circle's width there).
   const int radius    = w / 2;
   const int stack_bot = divider_y - LAY_CLK_DIV_GAP;      // clock ink bottom
   int free_rows = max_rows - vis_n;
   if (free_rows < 0) { free_rows = 0; }
-  int tier = (free_rows >= 2) ? 3 : free_rows + 1;        // as on emery
+  int tier = (free_rows >= 2) ? 3 : free_rows + 1;        // 1=S, 2=M, 3=L; 0=XS is a shrink-only fallback
   GSize hr_sz;
   int heart_h, y0;
   for (;;) {
@@ -473,8 +482,12 @@ static void canvas_update(Layer *layer, GContext *ctx) {
     y0 = LAY_TOP_SAFE + (room - stack_h) / 2;
     // Half-width of the circle a quarter of the way down the heart-rate line
     // (the heart's lobes and the digits' ink both start below its very top).
+#if defined(PBL_ROUND)
     const int dy   = radius - (y0 + heart_h / 4);
     const int half = isqrt(radius * radius - dy * dy);
+#else
+    const int half = radius;                              // rectangular: full width
+#endif
     const int group_w = 5 * TIER_LOBE[tier] + hr_sz.w;
     // LAY_SIDE of total slack keeps the line clear of the bezel.
     if (tier == 0 || (stack_h <= room && group_w + LAY_SIDE <= 2 * half)) { break; }
@@ -486,46 +499,6 @@ static void canvas_update(Layer *layer, GContext *ctx) {
   const int ink_center = heart_cy + (HEART_UNIT_CY * TIER_LOBE[tier]) / HEART_PX_SCALE;
   const int text_y     = ink_center - (5 * hr_sz.h) / 8;
   clk_top = y0 + heart_h + LAY_HR_CLK_GAP - LAY_CLK_INK_DY;
-#elif HR_SCALE
-  const int hr_zone_top = LAY_CLK_BOT;
-  const int hr_zone_h   = divider_y - LAY_CLK_BOT;
-  // The group (heart + text) must also fit the screen width -- at the large
-  // tier a 3-digit BPM reading can otherwise run off the edges and get
-  // clipped, so the shrink loop below checks width as well as height.
-  const int max_group_w = w - 2 * LAY_SIDE;
-  int free_rows = max_rows - vis_n;
-  if (free_rows < 0) { free_rows = 0; }
-  int tier = (free_rows >= 2) ? 3 : free_rows + 1;   // 1=S, 2=M, 3=L; 0=XS is a shrink-only fallback
-  GSize hr_sz = graphics_text_layout_get_content_size(
-      hr, s_hr[tier], GRect(0, 0, w, 80), GTextOverflowModeFill, GTextAlignmentLeft);
-  while (tier > 0 && (hr_sz.h > hr_zone_h ||
-                       5 * TIER_LOBE[tier] + hr_sz.w > max_group_w)) {  // shrink until it fits
-    tier--;
-    hr_sz = graphics_text_layout_get_content_size(
-        hr, s_hr[tier], GRect(0, 0, w, 80), GTextOverflowModeFill, GTextAlignmentLeft);
-  }
-  int text_y = hr_zone_top + (hr_zone_h - hr_sz.h) / 2;
-  // The measured content box is taller than the digits' actual ink (most of
-  // the slack sits above the ink, not below), so centring the heart on the
-  // full box makes it look too high. Measured on-device: the ink's vertical
-  // centre sits ~5/8 of the way down the box, not at the geometric 1/2.
-  const int ink_center = text_y + (5 * hr_sz.h) / 8;
-  int heart_cy = ink_center - (HEART_UNIT_CY * TIER_LOBE[tier]) / HEART_PX_SCALE;
-  // With few cities shown, the (bottom-anchored) list -- and so the divider
-  // above it -- floats up close to the clock, shrinking the HR zone below
-  // what even the smallest tier needs. Rather than let the heart's lower lobe
-  // poke through the divider line, slide the whole group up so its lowest
-  // point (heart or text ink) clears the line by a small gap; the clock zone
-  // above has enough descent slack to absorb this without crowding it.
-  const int hr_divider_gap = 3;
-  const int heart_bot = heart_cy + (17 * TIER_LOBE[tier]) / HEART_PX_SCALE;
-  const int text_bot  = text_y + (3 * hr_sz.h) / 4;
-  const int group_bot = (heart_bot > text_bot) ? heart_bot : text_bot;
-  const int overflow  = group_bot - (divider_y - hr_divider_gap);
-  if (overflow > 0) {
-    text_y   -= overflow;
-    heart_cy -= overflow;
-  }
 #else
   const int tier = 0;
   GSize hr_sz = graphics_text_layout_get_content_size(
@@ -551,7 +524,7 @@ static void canvas_update(Layer *layer, GContext *ctx) {
 #if HR_SCALE
   const int clk_h = LAY_CLK_BOT - LAY_CLK_TOP;
 #else
-  const int clk_h = LAY_HR_TOP - LAY_CLK_TOP;
+  const int clk_h = LAY_DIV_Y - LAY_CLK_TOP;
 #endif
   graphics_draw_text(ctx, big, s_font_clock,
                      GRect(0, clk_top, w, clk_h),
