@@ -114,14 +114,16 @@ pebble build
 pebble publish --no-gif-all-platforms --release-notes "What changed in this release"
 ```
 
-> **Screenshots, icons, and the app description are managed on the
-> [developer dashboard](https://developer.repebble.com/dashboard), not by
-> `pebble publish`.** The appstore API only *appends* uploaded screenshots (the
-> CLI hardcodes `replaceScreenshots:false`), so the workflow deliberately skips
-> them (`--no-gif-all-platforms`, no `--screenshots`) to avoid duplicates —
-> upload them once on the dashboard (`store/screenshots/` holds the blue/red/grey
-> variants). Likewise `--description` only applies when the app is *first
-> created*; edit an existing listing's description on the dashboard.
+> **Screenshots are published from the repo.** The CI workflow replaces the
+> listing's whole gallery with the files in `store/screenshots/` on every
+> publish (`--screenshots … --replace-screenshots`, pebble-tool 5.3.0+), so
+> commit updated images there and they go out with the next release. The
+> local command above leaves the gallery untouched.
+>
+> **Icons and the app description are managed on the
+> [developer dashboard](https://developer.repebble.com/dashboard).**
+> `--description` only applies when the app is *first created*; edit an
+> existing listing's description on the dashboard.
 
 Either way, the **first** publish creates the appstore listing (title comes from
 `package.json` `displayName`); later publishes add a new release under the same

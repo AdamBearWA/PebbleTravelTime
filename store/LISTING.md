@@ -12,7 +12,7 @@ in `store/screenshots/`; the release binary is `build/PebbleTravelTime.pbw`.
 | Type / Category | Watchface |
 | UUID | `d1f9c2a4-7b3e-4f6a-9c2d-8e5a1b0f3c77` |
 | Developer | AdamBearWA |
-| Version | 1.4.1 (see `package.json`) |
+| Version | 1.4.2 (see `package.json`) |
 | Binary (`.pbw`) | `build/PebbleTravelTime.pbw` |
 | Source URL | <https://github.com/AdamBearWA/PebbleTravelTime> |
 
@@ -52,17 +52,11 @@ zones.
 
 ## Screenshots
 
-**Managed in the dashboard, not via `pebble publish`.** The appstore API only
-appends uploaded screenshots (the CLI hardcodes `replaceScreenshots:false` with
-no override), so publishing them on every release duplicates them. The publish
-workflow therefore skips screenshots; upload/replace them on the dashboard.
-
-The dashboard gallery was last updated for **v1.4.0**, when the chalk and
-gabbro images changed (heart rate moved above the clock). **v1.4.1** changed
-the emery and diorite images the same way, so those four files (`emery.png`,
-`emery-red.png`, `emery-grey.png`, `diorite.png`) still need replacing on the
-dashboard. Whenever files in `store/screenshots/` change, replace the matching
-images on the dashboard.
+**Published from the repo.** The publish workflow replaces the listing's whole
+gallery with the files in `store/screenshots/` on every release
+(`--replace-screenshots`), so update the images here rather than on the
+dashboard. Gallery order is emery, gabbro, chalk, basalt, diorite, aplite, with
+the blue default before the red and grey variants.
 
 Default (blue accent) — one per platform, native resolution:
 
