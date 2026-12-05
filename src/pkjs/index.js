@@ -320,7 +320,20 @@ function sendConfig() {
 // browsers without supportedValuesOf. Note: no apostrophes in any page text --
 // the page source is embedded inside a single-quoted JS string here.
 
+// City rows that fit beneath the clock on each platform. Mirrors max_rows in
+// src/c/main.c (derived from the per-platform LAY_* metrics) -- keep in sync.
+var ROWS_BY_PLATFORM = { aplite: 3, basalt: 3, chalk: 2, diorite: 3, emery: 3, gabbro: 2 };
+
+function watchRows() {
+  try {
+    var info = Pebble.getActiveWatchInfo ? Pebble.getActiveWatchInfo() : null;
+    if (info && ROWS_BY_PLATFORM[info.platform]) { return ROWS_BY_PLATFORM[info.platform]; }
+  } catch (e) { /* older runtime: fall through */ }
+  return 3;
+}
+
 function buildConfigPage(selected, accent) {
+  var rows = watchRows();
   // Escape a JSON blob so it can sit safely inside the single-quoted page source.
   function esc(s) { return s.replace(/\\/g, '\\\\').replace(/'/g, "\\'"); }
   var selJson   = esc(JSON.stringify(selected));
@@ -343,6 +356,8 @@ function buildConfigPage(selected, accent) {
     'li{display:flex;align-items:center;padding:12px 16px;border-bottom:1px solid #e2e2e2;background:#fff;transition:transform .15s ease}' +
     '.sel li .nm{flex:1;font-size:17px;border:0;background:transparent;color:#111;padding:4px 0}' +
     '.sel li .tz{font-size:12px;color:#999;margin:0 10px;white-space:nowrap}' +
+    '.sel li.off .nm{color:#999}' +
+    '.sel li .tz.why{color:#b36b00}' +
     '.sel li .rm{border:0;background:#eee;color:#c00;font-size:18px;width:30px;height:30px;border-radius:15px;position:static}' +
     '.sel li .dh{border:0;background:none;color:#999;font-size:22px;line-height:1;width:44px;height:44px;flex-shrink:0;' +
     'display:flex;align-items:center;justify-content:center;margin-right:4px;cursor:grab;touch-action:none;position:static}' +
@@ -365,6 +380,8 @@ function buildConfigPage(selected, accent) {
     'li{background:#2c2c2e;border-bottom-color:#3a3a3c}' +
     '.sel li .nm{color:#f2f2f2}' +
     '.sel li .tz{color:#9a9a9a}' +
+    '.sel li.off .nm{color:#8e8e93}' +
+    '.sel li .tz.why{color:#ffb340}' +
     '.sel li .rm{background:#48484a;color:#ff453a}' +
     '.sel li .dh{color:#9a9a9a}' +
     '.dragging{background:#173a5c;box-shadow:0 6px 14px rgba(0,0,0,.5)}' +
@@ -377,7 +394,7 @@ function buildConfigPage(selected, accent) {
     '}' +
     '</style></head><body>' +
     '<header>Travel Time</header>' +
-    '<p class="hint">Search for any city or timezone and tap to add it. Tap a name to rename it. A city in your current timezone is hidden on the watch. Up to 3.</p>' +
+    '<p class="hint">Search for any city or timezone and tap to add it. Tap a name to rename it. Your watch shows the first ' + rows + ' cities in this list. A city in your current timezone is hidden on the watch and does not use a row, so you can add a spare city to fill the gap. A city that does not fit stays saved and appears when a row frees up, for example when you travel. This watch can hold up to ' + (rows + 1) + ' cities.</p>' +
     '<p id="credit" class="hint" style="font-size:11px;padding-top:0;display:none">Extended city list &copy; <a href="https://www.geonames.org" target="_blank" style="color:inherit">GeoNames.org</a>, CC BY 4.0</p>' +
     '<div class="sec">Showing on watch</div><ul id="sel" class="sel"></ul>' +
     '<div class="sec">Accent colour</div><div id="bands" class="bands"></div>' +
@@ -387,7 +404,13 @@ function buildConfigPage(selected, accent) {
     '<script>' +
     'var SEL=JSON.parse(\'' + selJson + '\');' +
     'var FB=JSON.parse(\'' + fbZonesJson + '\');' +
-    'var MAX=3;' +
+    // The limit is per watch: one more than the rows it shows, so a city hidden
+    // for being in the local timezone can be backfilled. MAX_CITIES in main.c
+    // is the largest of these (4).
+    'var ROWS=' + rows + ';var MAX=ROWS+1;' +
+    // Same test the watch uses: an offset within a minute of local is a duplicate.
+    'var HOME=-new Date().getTimezoneOffset()*60;' +
+    'function isHome(tz){return Math.abs(offFor(tz)-HOME)<60;}' +
     'function disp(tz){return tz.split("/").pop().replace(/_/g," ");}' +
     'function allZones(){var list;try{if(Intl.supportedValuesOf){list=Intl.supportedValuesOf("timeZone").map(function(z){return {tz:z,name:disp(z)};});}}catch(e){}if(!list)list=FB.slice();' +
     'FB.forEach(function(c){if(!list.some(function(z){return z.name===c.name&&z.tz===c.tz;}))list.push(c);});return list;}' +
@@ -434,13 +457,15 @@ function buildConfigPage(selected, accent) {
     'var bandsEl=document.getElementById("bands");' +
     'function renderBands(){bandsEl.innerHTML="";BANDS.forEach(function(bd){var s=document.createElement("div");s.className="sw"+(bd.h.toLowerCase()===ACC.toLowerCase()?" on":"");s.style.background=bd.h;s.title=bd.n;s.addEventListener("click",function(){ACC=bd.h;renderBands();});bandsEl.appendChild(s);});}' +
     'function renderSel(){selEl.innerHTML="";if(!SEL.length){var d=document.createElement("div");d.className="empty";d.textContent="No cities yet. Search below to add some.";selEl.appendChild(d);}' +
-    'SEL.forEach(function(c,i){var li=document.createElement("li");' +
+    'var shown=0;SEL.forEach(function(c,i){var li=document.createElement("li");' +
+    'var why="";if(isHome(c.tz)){why="Your timezone, hidden";}else if(shown>=ROWS){why="No room, not shown";}else{shown++;}' +
     'var dh=document.createElement("button");dh.className="dh";dh.textContent="\\u283f";' +
     'dh.addEventListener("mousedown",function(e){startDrag(e,i,li);});' +
     'dh.addEventListener("touchstart",function(e){startDrag(e,i,li);},{passive:false});' +
     'var nm=document.createElement("input");nm.className="nm";nm.value=c.name;nm.maxLength=20;' +
     'nm.addEventListener("input",function(){SEL[i].name=nm.value;});' +
     'var tz=document.createElement("span");tz.className="tz";tz.textContent=disp(c.tz);' +
+    'if(why){li.className="off";tz.className="tz why";tz.textContent=why;}' +
     'var rm=document.createElement("button");rm.className="rm";rm.textContent="\\u00d7";' +
     'rm.addEventListener("click",function(){SEL.splice(i,1);renderSel();renderRes();});' +
     'li.appendChild(dh);li.appendChild(nm);li.appendChild(tz);li.appendChild(rm);selEl.appendChild(li);});}' +
@@ -453,7 +478,7 @@ function buildConfigPage(selected, accent) {
     'var nm=document.createElement("span");nm.className="nm";nm.textContent=z.name;' +
     'var tm=document.createElement("span");tm.className="tm";tm.textContent=nowIn(z.tz);' +
     'li.appendChild(nm);li.appendChild(tm);' +
-    'li.addEventListener("click",function(){if(SEL.length>=MAX){alert("Up to "+MAX+" cities.");return;}' +
+    'li.addEventListener("click",function(){if(SEL.length>=MAX){alert("This watch shows "+ROWS+" cities, plus 1 spare for when a city is in your timezone. Remove a city to add another.");return;}' +
     'SEL.push({name:z.name,tz:z.tz,off:offFor(z.tz)});qEl.value="";renderSel();renderRes();qEl.focus();});' +
     'resEl.appendChild(li);});}' +
     'qEl.addEventListener("input",renderRes);' +

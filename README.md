@@ -4,7 +4,8 @@ A world-clock watchface for the **Pebble Time 2** (and other Pebble models).
 
 - A large clock always shows your **current location** time (the device's local
   time, which on modern PebbleOS tracks your phone's timezone).
-- Add as many **other cities** as you like from the phone settings page; they
+- Add **other cities** from the phone settings page (as many as your watch
+  shows, plus one spare: four, or three on the round watches); they
   appear in a smaller list beneath the main clock, each with a `+1` / `-1` day
   marker when their calendar date differs from yours.
 - If an added city happens to be in **your current timezone**, it's a duplicate
@@ -157,5 +158,8 @@ reviewers (there's a commented-out `environment:` line ready for it).
   could be added to the settings page.
 - The master city list (`CITIES` in `index.js`) is easy to extend — each entry
   is just an IANA timezone plus a fixed-offset fallback.
-- `MAX_CITIES` (in `main.c`) caps the list at 10; the screen fits ~5 rows on
-  `emery`, fewer on smaller models.
+- `MAX_CITIES` (in `main.c`) caps storage at 4; the screen fits 3 city
+  rows (2 on the round `chalk` / `gabbro`), and the settings page limits the
+  list to one more than that. A city in your current timezone is
+  hidden and doesn't use a row, so the next city in the list takes its place;
+  the settings page labels which cities are hidden or don't fit.

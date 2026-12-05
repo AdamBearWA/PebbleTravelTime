@@ -15,7 +15,10 @@
 //     location, it is a duplicate of the big clock and is hidden.
 // ---------------------------------------------------------------------------
 
-#define MAX_CITIES 3
+// Storage cap: one more than the most rows any platform shows (3). A city in
+// the device's own timezone is hidden, so the spare backfills its row. The
+// settings page (index.js) enforces the per-watch limit of rows + 1.
+#define MAX_CITIES 4
 #define NAME_LEN   24
 
 // Persist storage keys
