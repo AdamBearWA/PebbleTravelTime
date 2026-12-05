@@ -23,7 +23,7 @@ in `store/screenshots/`; the release binary is `build/PebbleTravelTime.pbw`.
 ## Description
 
 Travel Time keeps you grounded across time zones. A big, high-contrast clock
-shows your current local time, your live heart rate sits just beneath it, and a
+shows your current local time, your live heart rate sits alongside it, and a
 clean list of city times — anywhere in the world — fills the rest of the face.
 
 Add cities by searching the full time-zone database right from your phone (no
