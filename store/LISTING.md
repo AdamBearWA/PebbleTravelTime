@@ -12,7 +12,7 @@ in `store/screenshots/`; the release binary is `build/PebbleTravelTime.pbw`.
 | Type / Category | Watchface |
 | UUID | `d1f9c2a4-7b3e-4f6a-9c2d-8e5a1b0f3c77` |
 | Developer | AdamBearWA |
-| Version | 1.4.2 (see `package.json`) |
+| Version | 1.4.3 (see `package.json`) |
 | Binary (`.pbw`) | `build/PebbleTravelTime.pbw` |
 | Source URL | <https://github.com/AdamBearWA/PebbleTravelTime> |
 
