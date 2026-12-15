@@ -23,8 +23,9 @@ in `store/screenshots/`; the release binary is `build/PebbleTravelTime.pbw`.
 ## Description
 
 Travel Time keeps you grounded across time zones. A big, high-contrast clock
-shows your current local time, your live heart rate sits just above it, and a
-clean list of city times — anywhere in the world — fills the rest of the face.
+shows your current local time, and a clean list of city times — anywhere in the
+world — fills the rest of the face. On watches with a heart-rate sensor, your
+live heart rate sits just above the clock.
 
 Add cities by searching the full time-zone database right from your phone (no
 fixed list): type "Tokyo", "New York", "Paris"… tap to add, rename to taste,
@@ -33,9 +34,9 @@ remove with a tap. City times are DST-aware and stay correct as you travel.
 **Features**
 
 - Large, white local-time clock (24h or 12h — follows your watch setting)
-- Live heart rate above the clock (on watches with a heart-rate sensor), with
-  an accent-coloured heart that grows to fill the space when you are tracking
-  fewer cities
+- Live heart rate above the clock on Pebble Time 2 and Pebble 2 (the models with
+  a heart-rate sensor); on Pebble Time 2 the heart takes your accent colour and
+  grows to fill the space when you are tracking fewer cities
 - Search & add *any* city / time zone from the phone settings, rename them
   freely, and drag to reorder
 - Shows up to three cities (two on round watches), and lets you save one spare
@@ -76,9 +77,9 @@ models (aplite, diorite) render white-on-black with no accent, so they have no
 colour variants.
 
 All screenshots show the same scene: 20:51 local time, with Brisbane and Sydney
-(plus Wanaka where a third row fits). Watches with a heart-rate sensor show a
-99 BPM reading; basalt and aplite have no sensor, so they show no heart-rate
-line.
+(plus Wanaka where a third row fits). emery and diorite show a 99 BPM
+reading; the other watches have no heart-rate sensor, so they show no
+heart-rate line.
 
 ## Suggested keywords / tags
 

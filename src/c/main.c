@@ -48,26 +48,24 @@ static GFont s_font_name;    // city name, grey, UPPERCASE
 
 // --- Per-platform type sizes, layout metrics, heart size, HR scaling -------
 // emery (200x228) is the design reference; basalt/aplite/diorite (144x168) and
-// round chalk (180x180) get scaled-down fonts and compressed spacing. On emery
-// and chalk the heart-rate line ALSO grows when fewer cities are shown (more
-// free space): three tiers, picked at draw time, with the divider floating up
-// to the shortened, bottom-anchored list. Positions combine with
-// layer_get_bounds() at draw time.
+// round chalk (180x180) get scaled-down fonts and compressed spacing.
+// Positions combine with layer_get_bounds() at draw time.
 //
-// The heart-rate line sits ABOVE the clock on every watch that shows one. On
-// the scaling platforms (emery, chalk, gabbro -- HR_TOP) the heart-rate line and
-// clock are stacked and centred between the top of the screen and the divider;
-// on the round ones the tier is also limited by the circle's width up there.
-// diorite uses fixed positions (LAY_HR_TOP above LAY_CLK_TOP). basalt and
-// aplite have no heart-rate sensor and draw no heart-rate line at all.
+// On emery, chalk and gabbro (LAY_FLOAT) the divider floats up to the
+// bottom-anchored city list, and the clock is centred in the space between the
+// top of the screen and the divider. The others use fixed positions.
+//
+// Only emery and diorite have a heart-rate sensor (HR_CAPABLE); they draw the
+// heart-rate line ABOVE the clock, and the rest draw none. On emery (HR_SCALE)
+// it is stacked and centred with the clock and grows when fewer cities are
+// shown: three tiers, picked at draw time. diorite uses a fixed LAY_HR_TOP.
 //
 //   *_RID       : bundled Archivo resource per role (colour models)
 //   HR_RID_M/L  : medium / large heart-rate fonts for the scaling tiers
 //   HEART_*_M/L : medium / large heart lobe radius & triangle-tip depth
 //   LAY_LIST_BOTTOM : y the city list bottom-anchors to (screen bottom, or
 //                     higher on round so rows clear the narrow corners)
-//   HR_SCALE platforms use LAY_CLK_BOT (clock-zone bottom) + LAY_HR_MIN
-//   (smallest HR-zone height); the others use fixed LAY_HR_TOP/LAY_DIV_Y/CAP.
+//   LAY_LIST_FLOOR  : highest y the city list may start at (LAY_FLOAT)
 #if defined(PBL_PLATFORM_EMERY)
   #define HR_SCALE 1
   #define HR_CAPABLE 1
@@ -82,72 +80,52 @@ static GFont s_font_name;    // city name, grey, UPPERCASE
   #define HEART_R     9
   #define HEART_R_M   12
   #define HEART_R_L   15
-  #define LAY_CLK_TOP 8
-  #define LAY_CLK_BOT 76
-  #define LAY_HR_MIN  30
+  #define LAY_FLOAT   1
+  #define LAY_CLK_H   68
+  #define LAY_LIST_FLOOR 110
   #define LAY_ROW     34
   #define LAY_SIDE    8
   #define LAY_NAME_DY 11
   #define LAY_LIST_BOTTOM 220
-  #define HR_TOP 1            // heart-rate line sits above the clock
   #define LAY_TOP_SAFE    6   // highest y the heart-rate line may start at
   #define LAY_CLK_INK_DY  20  // clock text box top -> top of the digits' ink
   #define LAY_CLK_INK_H   49  // height of the clock digits' ink
   #define LAY_HR_CLK_GAP  6   // heart-rate line bottom -> clock ink top
   #define LAY_CLK_DIV_GAP 9   // clock ink bottom -> divider
 #elif defined(PBL_PLATFORM_CHALK)
-  #define HR_SCALE 1
-  #define HR_CAPABLE 1
+  #define HR_SCALE 0
+  #define HR_CAPABLE 0
   #define CLK_RID   RESOURCE_ID_FONT_ARCHIVO_BOLD_54
   #define TIME_RID  RESOURCE_ID_FONT_ARCHIVO_BOLD_24
   #define NAME_RID  RESOURCE_ID_FONT_ARCHIVO_SEMIBOLD_14
-  #define HR_RID_XS RESOURCE_ID_FONT_ARCHIVO_SEMIBOLD_20
-  #define HR_RID    RESOURCE_ID_FONT_ARCHIVO_SEMIBOLD_28
-  #define HR_RID_M  RESOURCE_ID_FONT_ARCHIVO_SEMIBOLD_36
-  #define HR_RID_L  RESOURCE_ID_FONT_ARCHIVO_SEMIBOLD_44
-  #define HEART_R_XS  5
-  #define HEART_R     8
-  #define HEART_R_M   11
-  #define HEART_R_L   14
-  #define LAY_CLK_TOP 8
-  #define LAY_CLK_BOT 64
-  #define LAY_HR_MIN  18
+  #define LAY_FLOAT   1
+  #define LAY_CLK_H   56
+  #define LAY_LIST_FLOOR 86
   #define LAY_ROW     28
   #define LAY_SIDE    22      // round: keep rows inside the circle
   #define LAY_NAME_DY 8
   #define LAY_LIST_BOTTOM 146 // round: anchor above the narrow bottom corners
-  #define HR_TOP 1            // round: heart-rate line sits above the clock
-  #define LAY_TOP_SAFE    8   // highest y the heart-rate line may start at
+  #define LAY_TOP_SAFE    8   // top of the space the clock is centred in
+  #define LAY_CLK_INK_MIN 38  // highest y the digits fit the circle's width
   #define LAY_CLK_INK_DY  17  // clock text box top -> top of the digits' ink
   #define LAY_CLK_INK_H   38  // height of the clock digits' ink
-  #define LAY_HR_CLK_GAP  5   // heart-rate line bottom -> clock ink top
   #define LAY_CLK_DIV_GAP 8   // clock ink bottom -> divider
-#elif defined(PBL_PLATFORM_GABBRO)   /* 260x260 round, colour, health */
-  #define HR_SCALE 1
-  #define HR_CAPABLE 1
+#elif defined(PBL_PLATFORM_GABBRO)   /* 260x260 round, colour, no HR sensor */
+  #define HR_SCALE 0
+  #define HR_CAPABLE 0
   #define CLK_RID   RESOURCE_ID_FONT_ARCHIVO_BOLD_68
   #define TIME_RID  RESOURCE_ID_FONT_ARCHIVO_BOLD_28
   #define NAME_RID  RESOURCE_ID_FONT_ARCHIVO_SEMIBOLD_16
-  #define HR_RID_XS RESOURCE_ID_FONT_ARCHIVO_SEMIBOLD_20
-  #define HR_RID    RESOURCE_ID_FONT_ARCHIVO_SEMIBOLD_28
-  #define HR_RID_M  RESOURCE_ID_FONT_ARCHIVO_SEMIBOLD_36
-  #define HR_RID_L  RESOURCE_ID_FONT_ARCHIVO_SEMIBOLD_44
-  #define HEART_R_XS  6
-  #define HEART_R     9
-  #define HEART_R_M   12
-  #define HEART_R_L   15
-  #define LAY_CLK_TOP 40
-  #define LAY_CLK_BOT 112
-  #define LAY_HR_MIN  24
+  #define LAY_FLOAT   1
+  #define LAY_CLK_H   72
+  #define LAY_LIST_FLOOR 140
   #define LAY_ROW     36
   #define LAY_SIDE    40      // round: keep rows inside the circle
   #define LAY_NAME_DY 12
   #define LAY_LIST_BOTTOM 222 // round: anchor above the narrow bottom corners
-  #define HR_TOP 1            // round: heart-rate line sits above the clock
-  #define LAY_TOP_SAFE    12  // highest y the heart-rate line may start at
+  #define LAY_TOP_SAFE    12  // top of the space the clock is centred in
   #define LAY_CLK_INK_DY  20  // clock text box top -> top of the digits' ink
   #define LAY_CLK_INK_H   49  // height of the clock digits' ink
-  #define LAY_HR_CLK_GAP  7   // heart-rate line bottom -> clock ink top
   #define LAY_CLK_DIV_GAP 10  // clock ink bottom -> divider
 #elif defined(PBL_PLATFORM_BASALT)   /* Pebble Time -- HealthService, but no HR sensor */
   #define HR_SCALE 0
@@ -155,11 +133,7 @@ static GFont s_font_name;    // city name, grey, UPPERCASE
   #define CLK_RID  RESOURCE_ID_FONT_ARCHIVO_BOLD_44
   #define TIME_RID RESOURCE_ID_FONT_ARCHIVO_BOLD_22
   #define NAME_RID RESOURCE_ID_FONT_ARCHIVO_SEMIBOLD_14
-  #define HR_RID   RESOURCE_ID_FONT_ARCHIVO_SEMIBOLD_15
-  #define HEART_R     5
   #define LAY_CLK_TOP 6
-  #define LAY_HR_TOP  54
-  #define LAY_HR_CAP  9
   #define LAY_DIV_Y   80
   #define LAY_ROW     26
   #define LAY_SIDE    7
@@ -180,10 +154,7 @@ static GFont s_font_name;    // city name, grey, UPPERCASE
 #else   /* aplite -- 1-bit, 144x168, no HealthService at all */
   #define HR_SCALE 0
   #define HR_CAPABLE 0
-  #define HEART_R     5
   #define LAY_CLK_TOP 6
-  #define LAY_HR_TOP  54
-  #define LAY_HR_CAP  11
   #define LAY_DIV_Y   80
   #define LAY_ROW     26
   #define LAY_SIDE    7
@@ -191,15 +162,15 @@ static GFont s_font_name;    // city name, grey, UPPERCASE
   #define LAY_LIST_BOTTOM 162
 #endif
 
-#ifndef HR_TOP
-  #define HR_TOP 0
+#ifndef LAY_FLOAT
+  #define LAY_FLOAT 0
 #endif
 
+#if HR_CAPABLE
 #if HR_SCALE
   // Tier 0 (XS) is a below-the-normal-range fallback: only reached when even
   // the smallest of the three "normal" tiers (1/S, 2/M, 3/L) doesn't fit the
-  // HR zone -- e.g. chalk with a full city list, where the zone shrinks to
-  // less room than tier 1 needs.
+  // space above the clock.
   #define NTIER 4
   static const int TIER_LOBE[NTIER] = { HEART_R_XS, HEART_R, HEART_R_M, HEART_R_L };
 #else
@@ -235,6 +206,7 @@ static GPath    *s_heart[NTIER];
 static GPoint    s_heart_pts[NTIER][HEART_NPTS];
 static GPathInfo s_heart_info[NTIER];
 static GFont     s_hr[NTIER];
+#endif  // HR_CAPABLE
 
 static char s_home_city[NAME_LEN] = "LOCAL";
 
@@ -313,15 +285,6 @@ static int day_diff(const struct tm *city, const struct tm *home) {
   }
   return 0;
 }
-
-#if HR_TOP && defined(PBL_ROUND)
-// Integer square root (floor), for the round watches' circle-width test.
-static int isqrt(int n) {
-  int r = 0;
-  while ((r + 1) * (r + 1) <= n) { r++; }
-  return r;
-}
-#endif
 
 #if HR_CAPABLE
 // Draw a heart (accent colour) using the pre-built, per-tier-scaled path,
@@ -412,10 +375,10 @@ static void canvas_update(Layer *layer, GContext *ctx) {
   GFont mfont = fonts_get_system_font(FONT_KEY_GOTHIC_14);
 
   // Capacity: the list bottom-anchors to LAY_LIST_BOTTOM; list_top can rise no
-  // higher than the floor (which reserves the clock zone + a minimum HR zone on
-  // the scaling platforms, or sits just below the fixed divider otherwise).
-#if HR_SCALE
-  const int list_floor = LAY_CLK_BOT + LAY_HR_MIN + 4;
+  // higher than the floor (which reserves the clock zone on the floating-layout
+  // platforms, or sits just below the fixed divider otherwise).
+#if LAY_FLOAT
+  const int list_floor = LAY_LIST_FLOOR;
 #else
   const int list_floor = LAY_DIV_Y + 4;
 #endif
@@ -437,21 +400,31 @@ static void canvas_update(Layer *layer, GContext *ctx) {
   int list_top = LAY_LIST_BOTTOM - (vis_n > 0 ? vis_n : 2) * row_pitch;
   if (list_top < list_floor) { list_top = list_floor; }
 
-  // On the scaling platforms the divider floats up to the list; fixed otherwise.
-#if HR_SCALE
+  // The divider floats up to the list on LAY_FLOAT platforms; fixed otherwise.
+#if LAY_FLOAT
   const int divider_y = list_top - 4;
 #else
   const int divider_y = LAY_DIV_Y;
 #endif
 
-  // Top of the clock's text box. Fixed, except on the HR_TOP platforms where
-  // the clock sits below the heart-rate line and moves with it (set below).
-  int clk_top = LAY_CLK_TOP;
+  // Top of the clock's text box: fixed, or centred in the space above the
+  // divider (on HR_SCALE platforms, together with the heart-rate line below).
+#if HR_SCALE
+  int clk_top;
+#elif LAY_FLOAT
+  int clk_ink_top = (LAY_TOP_SAFE + divider_y - LAY_CLK_DIV_GAP - LAY_CLK_INK_H) / 2;
+#ifdef LAY_CLK_INK_MIN
+  if (clk_ink_top < LAY_CLK_INK_MIN) { clk_ink_top = LAY_CLK_INK_MIN; }
+#endif
+  const int clk_top = clk_ink_top - LAY_CLK_INK_DY;
+#else
+  const int clk_top = LAY_CLK_TOP;
+#endif
 
   // --- Heart-rate line: heart + bpm number as one centred group -----------
-  // On emery/chalk the tier (font + heart size) grows with the free space, and
+  // On emery the tier (font + heart size) grows with the free space, and
   // is stepped down if needed so the line always fits the HR-zone height.
-  // Skipped entirely on platforms with no HR sensor (aplite, basalt) -- there
+  // Skipped entirely on platforms with no HR sensor -- there
   // is nothing meaningful to show, so neither the heart nor a "--" placeholder
   // is drawn.
 #if HR_CAPABLE
@@ -460,13 +433,11 @@ static void canvas_update(Layer *layer, GContext *ctx) {
   if (bpm > 0) { snprintf(hr, sizeof(hr), "%d", bpm); }
   else         { strncpy(hr, "--", sizeof(hr)); }
 
-#if HR_TOP
+#if HR_SCALE
   // Stack the heart-rate line over the clock and centre the pair between the
   // top of the screen and the divider. Start from the tier the
   // free rows allow and step down until the stack fits that height AND the
-  // heart-rate line fits the screen's width at the height it lands on (on a
-  // round watch, the circle's width there).
-  const int radius    = w / 2;
+  // heart-rate line fits the screen's width.
   const int stack_bot = divider_y - LAY_CLK_DIV_GAP;      // clock ink bottom
   int free_rows = max_rows - vis_n;
   if (free_rows < 0) { free_rows = 0; }
@@ -480,17 +451,9 @@ static void canvas_update(Layer *layer, GContext *ctx) {
     const int stack_h = heart_h + LAY_HR_CLK_GAP + LAY_CLK_INK_H;
     const int room    = stack_bot - LAY_TOP_SAFE;
     y0 = LAY_TOP_SAFE + (room - stack_h) / 2;
-    // Half-width of the circle a quarter of the way down the heart-rate line
-    // (the heart's lobes and the digits' ink both start below its very top).
-#if defined(PBL_ROUND)
-    const int dy   = radius - (y0 + heart_h / 4);
-    const int half = isqrt(radius * radius - dy * dy);
-#else
-    const int half = radius;                              // rectangular: full width
-#endif
     const int group_w = 5 * TIER_LOBE[tier] + hr_sz.w;
     // LAY_SIDE of total slack keeps the line clear of the bezel.
-    if (tier == 0 || (stack_h <= room && group_w + LAY_SIDE <= 2 * half)) { break; }
+    if (tier == 0 || (stack_h <= room && group_w + LAY_SIDE <= w)) { break; }
     tier--;
   }
   if (y0 < LAY_TOP_SAFE) { y0 = LAY_TOP_SAFE; }
@@ -521,8 +484,8 @@ static void canvas_update(Layer *layer, GContext *ctx) {
   char big[16];
   fmt_time(&local, big, sizeof(big), false);
   graphics_context_set_text_color(ctx, GColorWhite);
-#if HR_SCALE
-  const int clk_h = LAY_CLK_BOT - LAY_CLK_TOP;
+#if LAY_FLOAT
+  const int clk_h = LAY_CLK_H;
 #else
   const int clk_h = LAY_DIV_Y - LAY_CLK_TOP;
 #endif
@@ -720,16 +683,17 @@ static void init(void) {
   s_hr[1]      = fonts_load_custom_font(resource_get_handle(HR_RID));
   s_hr[2]      = fonts_load_custom_font(resource_get_handle(HR_RID_M));
   s_hr[3]      = fonts_load_custom_font(resource_get_handle(HR_RID_L));
-#else
-  s_hr[0]      = fonts_load_custom_font(resource_get_handle(HR_RID));
 #endif
 #else
   s_font_clock = fonts_get_system_font(FONT_KEY_ROBOTO_BOLD_SUBSET_49);
   s_font_time  = fonts_get_system_font(FONT_KEY_GOTHIC_24_BOLD);
   s_font_name  = fonts_get_system_font(FONT_KEY_GOTHIC_18_BOLD);
+#if HR_CAPABLE
   s_hr[0]      = fonts_get_system_font(FONT_KEY_GOTHIC_24_BOLD);
 #endif
+#endif
 
+#if HR_CAPABLE
   for (int t = 0; t < NTIER; t++) {
     for (unsigned p = 0; p < HEART_NPTS; p++) {
       s_heart_pts[t][p] = GPoint(HEART_UNIT_PTS[p].x * TIER_LOBE[t] / HEART_PX_SCALE,
@@ -739,6 +703,7 @@ static void init(void) {
     s_heart_info[t].points = s_heart_pts[t];
     s_heart[t] = gpath_create(&s_heart_info[t]);
   }
+#endif
 
   s_window = window_create();
   window_set_background_color(s_window, GColorBlack);
@@ -768,16 +733,20 @@ static void deinit(void) {
   tick_timer_service_unsubscribe();
   app_message_deregister_callbacks();
   window_destroy(s_window);
+#if HR_CAPABLE
   for (int t = 0; t < NTIER; t++) {
     gpath_destroy(s_heart[t]);
   }
+#endif
 #ifdef PBL_COLOR
   fonts_unload_custom_font(s_font_clock);
   fonts_unload_custom_font(s_font_time);
   fonts_unload_custom_font(s_font_name);
+#if HR_SCALE
   for (int t = 0; t < NTIER; t++) {
     fonts_unload_custom_font(s_hr[t]);
   }
+#endif
 #endif
 }
 
